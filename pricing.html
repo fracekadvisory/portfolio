@@ -176,6 +176,48 @@ main#content{display:block}
  .jl .pr-switch[aria-expanded=true]+.jlk{display:flex}
  .jl .jli .jlk a{font-size:16px;line-height:36px}
 }
+/* Keep the desktop column order on small screens, one record at a time. */
+@media(max-width:800px){
+ main table.rd-table{display:block!important;width:100%!important;max-width:100%;overflow:visible!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;border-collapse:separate!important}
+ main .rd-table tbody{display:block;width:100%}
+ main .rd-table tr:first-child:has(th){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ main .rd-table tr:has(td){display:block;background:white;border-bottom:1px solid #d2d2d7;margin:0 0 20px;padding:0 0 12px}
+ main .rd-table tr td[data-field]{display:grid!important;grid-template-columns:minmax(82px,30%) minmax(0,1fr);gap:12px;align-items:baseline;overflow-wrap:anywhere;white-space:normal!important;width:100%!important;box-sizing:border-box;text-align:left!important;padding:9px 10px!important;background:white!important;border:0!important;font:400 15px/1.46 Inter,sans-serif!important;color:#1d1d1f!important}
+ main .rd-table tr td[data-field]::before{content:attr(data-field);font:500 13px/1.36 Inter,sans-serif;color:#5c5c61;grid-column:1}
+ main .rd-table td .rd-cell{min-width:0;overflow-wrap:anywhere}
+ main .rd-table tr td[data-field]:first-child{display:block!important;font:600 18px/1.3 "Inter Tight",Inter,sans-serif!important;background:#f5f5f7!important;padding:12px 10px!important;margin-bottom:6px;border-radius:8px;letter-spacing:-.01em}
+ main .rd-table tr td[data-field]:first-child::before{display:none}
+ main .rd-table tr.g{padding:0;margin:26px 0 12px}
+ main .rd-table tr.g td{display:block;width:100%!important;box-sizing:border-box}
+}
+main .win,main .app{overflow-x:auto}
+.rd-figure{min-width:0;max-width:100%;width:100%;margin:0 0 16px;box-sizing:border-box}
+.rd-stage{width:100%;min-width:0;position:relative}
+.rd-stage .rd-art,.rd-pane .rd-art{display:block;box-sizing:border-box;max-width:none!important;margin:0!important;overflow:visible!important}
+.rd-art>.wbar,.rd-art>.bar{border-radius:14px 14px 0 0}
+.rd-art>.wbody{border-radius:0 0 14px 14px}
+.rd-art table:not(.rd-table){display:table!important;max-width:100%}
+.rd-figure .rd-open,.rd-view button{background:transparent;color:#06c;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;cursor:pointer;font:500 14px/1.25 Inter,sans-serif;letter-spacing:0;padding:6px;border:0}
+.rd-figure .rd-open{display:flex;margin:4px 0 0 auto;padding-inline:0}
+.rd-figure .rd-open svg{width:16px!important;height:16px!important;min-width:16px!important;margin:0!important}
+.rd-open:hover,.rd-view button:hover{text-decoration:underline}
+.rd-stage{cursor:zoom-in}
+html:has(dialog.rd-view[open]){overflow:hidden}
+dialog.rd-view{padding:0;border:none;margin:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:#f5f5f7;color:#1d1d1f;box-sizing:border-box;overscroll-behavior:contain}
+dialog.rd-view[open]{display:flex;flex-direction:column}
+.rd-view::backdrop{background:#1d1d1f}
+.rd-view .rd-top,.rd-view .rd-tools{display:flex;align-items:center;gap:10px;flex:none;background:#fff;font:600 16px/1.35 Inter,sans-serif;padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+.rd-view .rd-top{justify-content:space-between;border-bottom:1px solid #d2d2d7;padding-top:max(6px,env(safe-area-inset-top))}
+.rd-view .rd-tools{justify-content:center;padding-bottom:max(6px,env(safe-area-inset-bottom));border-top:1px solid #d2d2d7}
+.rd-view button{padding:8px;font-size:16px}
+.rd-view button:disabled{opacity:.45;cursor:default}
+.rd-view button[data-move]{font-size:25px}
+.rd-view output{font:500 14px Inter,sans-serif;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.rd-view .rd-pane{display:flex;flex:1 1 auto;min-height:0;align-items:flex-start;overflow:auto;overscroll-behavior:contain;padding:18px;box-sizing:border-box}
+.rd-view .rd-pane>.rd-art{flex:none;margin:auto!important}
+.rd-view .rd-pane>svg.rd-art{background:white}
+.rd-view :focus-visible,.rd-open:focus-visible{outline:2px solid #06c;outline-offset:-2px}
+@media(max-width:540px){.rd-view .rd-tools{gap:4px}.rd-view .rd-top{font-size:14px}.rd-view .rd-tools button{font-size:14px}.rd-view button[data-move]{font-size:23px}}
 </style></head><body><a class="jskip" href="#content">Skip to content</a><nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav><nav class="jl" aria-label="PLS Logistics"><div class="jli"><a class="jlt" href="pls.html">PLS Logistics</a><button class="pr-switch" aria-expanded="false" aria-controls="case-links" type="button">Sections</button><div class="jlk" id="case-links"><a href="pls.html">Overview</a><a href="pls_work.html">The work</a><a href="pls_lead.html">How I led</a><a href="architecture.html">Architecture</a><a href="product.html">Life of a load</a><a href="pricing.html" class="on" aria-current="page">Pricing and automation</a><a href="commercialization.html">Commercialization</a><a href="details.html">Screens and scope</a></div></div></nav><main id="content" tabindex="-1"><nav class="snav"><div class="in"><a class="nm" href="index.html">Jay Fracek</a><span class="cs">PLS Logistics case study</span><a class="l" href="pls.html">Story</a><a class="l" href="pls_work.html">The work in detail</a><a class="l" href="pls_lead.html">How I led</a><a class="l" href="architecture.html">Architecture</a><a class="l" href="product.html">Life of a load</a><a class="l on" href="pricing.html">Pricing and automation</a><a class="l" href="commercialization.html">Commercialization</a><a class="l" href="details.html">Screens and scope</a><a class="l" href="apple.html" style="margin-left:14px;padding-left:14px;border-left:1px solid #e3e3e8">Apple</a><a class="l" href="crowdbotics.html">Crowdbotics</a><a class="l" style="margin-left:14px;padding-left:14px;border-left:1px solid #e3e3e8" href="story.html">My story</a><a class="l" href="operating.html">How I run product</a><a class="l" href="leadership.html">Leadership</a></div></nav><div class="wrap"><details class="jchapters"><summary>On this page</summary><div><a class="nc" href="#chapter-1">The problem</a><a class="nc" href="#chapter-2">From spreadsheet to delivered load</a><a class="nc" href="#chapter-3">What the shipper saw</a><a class="nc" href="#chapter-4">The pricing engine</a><a class="nc" href="#chapter-5">How one lane got its price</a><a class="nc" href="#chapter-6">Who did what</a><a class="nc" href="#chapter-7">How it came together</a><a class="nc" href="#chapter-8">Judgment calls</a><a class="nc" href="#chapter-9">What it did for the business</a><a class="nc" href="#chapter-10">What we watched</a></div></details>
 <div class="kick">PLS Logistics Services | Data services, machine learning and automation</div><h1>Pricing freight nobody wanted to price</h1>
 <p class="lede">Shippers sent bulk freight as spreadsheets with hundreds of lanes. Pricing and processing them by hand cost more than thin margins could cover, so this freight had largely been passed over. We automated the whole path, from reading the spreadsheet to running the load, and the pricing engine became a product of its own.</p>
@@ -267,5 +309,86 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  document.addEventListener('click',e=>{if(!local.contains(e.target)||e.target.closest('a'))close()});
  local.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus()}});
  local.addEventListener('focusout',e=>{if(e.relatedTarget&&!local.contains(e.relatedTarget))close()});
+})();
+
+;(()=>{
+ const items=[...document.querySelectorAll('main .win,main .app,main .frm,main .xlbox,main svg[viewBox^="0 0 1"]')].filter(el=>el.tagName!=='svg'||el.viewBox.baseVal.width>=1000);
+ if(!items.length || !window.HTMLDialogElement)return;
+ const dialog=document.createElement('dialog');
+ dialog.className='rd-view';
+ dialog.setAttribute('aria-labelledby','rd-title');
+ dialog.innerHTML='<div class="rd-top"><span id="rd-title"></span><button type="button" data-close autofocus>Close</button></div><div class="rd-pane" tabindex="0" role="region" aria-label="Expanded view"></div><div class="rd-tools"><button type="button" data-move="-1" aria-label="Zoom out">−</button><output aria-live="polite"></output><button type="button" data-move="1" aria-label="Zoom in">+</button><button type="button" data-fit>Fit</button><button type="button" data-size>100%</button></div>';
+ document.body.append(dialog);
+ const pane=dialog.querySelector('.rd-pane'), status=dialog.querySelector('output');
+ let current=null,level=1,fit=1;
+ function zoom(value,reset=false){
+   const x=(pane.scrollLeft+pane.clientWidth/2)/level,y=(pane.scrollTop+pane.clientHeight/2)/level;
+   level=Math.min(2.5,Math.max(fit,value));
+   current.art.style.zoom=level;
+   status.textContent=Math.round(level*100)+'%';
+   dialog.querySelector('[data-move="-1"]').disabled=level<=fit+.001;
+   dialog.querySelector('[data-move="1"]').disabled=level>=2.5;
+   pane.scrollLeft=reset?0:x*level-pane.clientWidth/2;
+   pane.scrollTop=reset?0:y*level-pane.clientHeight/2;
+ }
+ function measure(){
+   if(!current||!dialog.open)return;
+   fit=Math.min(1,(pane.clientWidth-38)/current.width,(pane.clientHeight-38)/current.height);
+   zoom(level);
+ }
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-fit]').onclick=()=>zoom(fit,true);
+ dialog.querySelector('[data-size]').onclick=()=>zoom(1,true);
+ dialog.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>zoom(level*Math.pow(1.3,Number(b.dataset.move))));
+ dialog.addEventListener('close',()=>{
+   if(!current)return;
+   const entry=current;
+   current=null;
+   entry.stage.append(entry.art);
+   entry.stage.style.height='';
+   entry.size();
+   entry.button.focus({preventScroll:true});
+ });
+ new ResizeObserver(measure).observe(pane);
+ const heads=[...document.querySelectorAll('main h2,main h3')];
+ items.forEach(art=>{
+   const diagram=art.tagName==='svg';
+   const sheet=art.matches('.xlbox');
+   const base=diagram?art.viewBox.baseVal.width:art.matches('.frm')?435:sheet?600:art.matches('.app')?1040:980;
+   const title=art.querySelector('.wt,.logo,.xlt,.fh')?.textContent.trim()||heads.filter(h=>h.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING).pop()?.textContent.trim()||'Product view';
+   const box=document.createElement('div'),stage=document.createElement('div'),button=document.createElement('button');
+   box.className='rd-figure';
+   stage.className='rd-stage';
+   button.className='rd-open';
+   button.type='button';
+   button.innerHTML='<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>Expand '+(diagram?'diagram':sheet?'sheet':'screen');
+   button.setAttribute('aria-label',button.textContent+' · '+title);
+   button.setAttribute('aria-haspopup','dialog');
+   art.before(box);
+   box.append(stage,button);
+   stage.append(art);
+   art.classList.add('rd-art');
+   function size(){
+     if(art.parentNode!==stage||!stage.clientWidth)return;
+     const w=Math.max(base,stage.clientWidth);
+     art.style.width=w+'px';
+     art.style.zoom=String(Math.min(1,stage.clientWidth/w));
+   }
+   new ResizeObserver(size).observe(stage);
+   size();
+   function show(){
+     if(current)return;
+     size();
+     stage.style.height=stage.getBoundingClientRect().height+'px';
+     current={stage,art,size,button,width:parseFloat(art.style.width),height:art.getBoundingClientRect().height/parseFloat(art.style.zoom)};
+     dialog.querySelector('#rd-title').textContent=title;
+     pane.append(art);
+     dialog.showModal();
+     measure();
+     zoom(1,true);
+   }
+   button.onclick=show;
+   stage.onclick=e=>{if(!e.target.closest('a,button,input,select')&&!window.getSelection().toString())show()};
+ });
 })();
 </script></body></html>

@@ -223,6 +223,48 @@ main#content{display:block}
  .jl .pr-switch[aria-expanded=true]+.jlk{display:flex}
  .jl .jli .jlk a{font-size:16px;line-height:36px}
 }
+/* Keep the desktop column order on small screens, one record at a time. */
+@media(max-width:800px){
+ main table.rd-table{display:block!important;width:100%!important;max-width:100%;overflow:visible!important;box-shadow:none!important;border:0!important;border-radius:0!important;background:transparent!important;border-collapse:separate!important}
+ main .rd-table tbody{display:block;width:100%}
+ main .rd-table tr:first-child:has(th){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+ main .rd-table tr:has(td){display:block;background:white;border-bottom:1px solid #d2d2d7;margin:0 0 20px;padding:0 0 12px}
+ main .rd-table tr td[data-field]{display:grid!important;grid-template-columns:minmax(82px,30%) minmax(0,1fr);gap:12px;align-items:baseline;overflow-wrap:anywhere;white-space:normal!important;width:100%!important;box-sizing:border-box;text-align:left!important;padding:9px 10px!important;background:white!important;border:0!important;font:400 15px/1.46 Inter,sans-serif!important;color:#1d1d1f!important}
+ main .rd-table tr td[data-field]::before{content:attr(data-field);font:500 13px/1.36 Inter,sans-serif;color:#5c5c61;grid-column:1}
+ main .rd-table td .rd-cell{min-width:0;overflow-wrap:anywhere}
+ main .rd-table tr td[data-field]:first-child{display:block!important;font:600 18px/1.3 "Inter Tight",Inter,sans-serif!important;background:#f5f5f7!important;padding:12px 10px!important;margin-bottom:6px;border-radius:8px;letter-spacing:-.01em}
+ main .rd-table tr td[data-field]:first-child::before{display:none}
+ main .rd-table tr.g{padding:0;margin:26px 0 12px}
+ main .rd-table tr.g td{display:block;width:100%!important;box-sizing:border-box}
+}
+main .win,main .app{overflow-x:auto}
+.rd-figure{min-width:0;max-width:100%;width:100%;margin:0 0 16px;box-sizing:border-box}
+.rd-stage{width:100%;min-width:0;position:relative}
+.rd-stage .rd-art,.rd-pane .rd-art{display:block;box-sizing:border-box;max-width:none!important;margin:0!important;overflow:visible!important}
+.rd-art>.wbar,.rd-art>.bar{border-radius:14px 14px 0 0}
+.rd-art>.wbody{border-radius:0 0 14px 14px}
+.rd-art table:not(.rd-table){display:table!important;max-width:100%}
+.rd-figure .rd-open,.rd-view button{background:transparent;color:#06c;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;cursor:pointer;font:500 14px/1.25 Inter,sans-serif;letter-spacing:0;padding:6px;border:0}
+.rd-figure .rd-open{display:flex;margin:4px 0 0 auto;padding-inline:0}
+.rd-figure .rd-open svg{width:16px!important;height:16px!important;min-width:16px!important;margin:0!important}
+.rd-open:hover,.rd-view button:hover{text-decoration:underline}
+.rd-stage{cursor:zoom-in}
+html:has(dialog.rd-view[open]){overflow:hidden}
+dialog.rd-view{padding:0;border:none;margin:0;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;background:#f5f5f7;color:#1d1d1f;box-sizing:border-box;overscroll-behavior:contain}
+dialog.rd-view[open]{display:flex;flex-direction:column}
+.rd-view::backdrop{background:#1d1d1f}
+.rd-view .rd-top,.rd-view .rd-tools{display:flex;align-items:center;gap:10px;flex:none;background:#fff;font:600 16px/1.35 Inter,sans-serif;padding:6px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left))}
+.rd-view .rd-top{justify-content:space-between;border-bottom:1px solid #d2d2d7;padding-top:max(6px,env(safe-area-inset-top))}
+.rd-view .rd-tools{justify-content:center;padding-bottom:max(6px,env(safe-area-inset-bottom));border-top:1px solid #d2d2d7}
+.rd-view button{padding:8px;font-size:16px}
+.rd-view button:disabled{opacity:.45;cursor:default}
+.rd-view button[data-move]{font-size:25px}
+.rd-view output{font:500 14px Inter,sans-serif;min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+.rd-view .rd-pane{display:flex;flex:1 1 auto;min-height:0;align-items:flex-start;overflow:auto;overscroll-behavior:contain;padding:18px;box-sizing:border-box}
+.rd-view .rd-pane>.rd-art{flex:none;margin:auto!important}
+.rd-view .rd-pane>svg.rd-art{background:white}
+.rd-view :focus-visible,.rd-open:focus-visible{outline:2px solid #06c;outline-offset:-2px}
+@media(max-width:540px){.rd-view .rd-tools{gap:4px}.rd-view .rd-top{font-size:14px}.rd-view .rd-tools button{font-size:14px}.rd-view button[data-move]{font-size:23px}}
 </style></head><body><a class="jskip" href="#content">Skip to content</a><nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav><nav class="jl" aria-label="Crowdbotics"><div class="jli"><a class="jlt" href="crowdbotics.html">Crowdbotics</a><button class="pr-switch" aria-expanded="false" aria-controls="case-links" type="button">Sections</button><div class="jlk" id="case-links"><a href="crowdbotics.html">Overview</a><a href="cb_codeops.html">CodeOps</a><a href="cb_work.html">The work</a><a href="cb_lead.html">How I led</a><a href="cb_product.html">Product screens</a><a href="cb_growth.html">Growth and pricing</a><a href="cb_commercial.html" class="on" aria-current="page">Commercialization</a></div></div></nav><main id="content" tabindex="-1"><nav class="snav"><div class="in"><a class="nm" href="index.html">Jay Fracek</a><span class="cs">Crowdbotics case study</span><a class="l" href="crowdbotics.html">Story</a><a class="l" href="cb_codeops.html">CodeOps</a><a class="l" href="cb_work.html">The work in detail</a><a class="l" href="cb_lead.html">How I led</a><a class="l" href="cb_product.html">Product screens</a><a class="l" href="cb_growth.html">Growth and pricing</a><a class="l on" href="cb_commercial.html">Commercialization</a><a class="l" href="index.html" style="margin-left:14px;padding-left:14px;border-left:1px solid #e3e3e8">PLS Logistics</a><a class="l" href="apple.html">Apple</a><a class="l" style="margin-left:14px;padding-left:14px;border-left:1px solid #e3e3e8" href="story.html">My story</a><a class="l" href="operating.html">How I run product</a><a class="l" href="leadership.html">Leadership</a></div></nav><div class="hero"><div class="hin"><div class="kick">Crowdbotics &middot; Commercialization</div><h1>Adding a product-led motion to a sales-led company</h1><div class="role">What I owned, how the motion was built, and how individual users became team and enterprise accounts.</div>
 <div class="tiles"><div class="tile"><b>&lt;$10M</b><span>Starting ARR</span></div><div class="tile"><b>$40M</b><span>annual recurring revenue</span></div><div class="tile"><b>85%</b><span>of sign-ups went on to adopt the platform</span></div><div class="tile"><b>Seats</b><span>grew from inside accounts as teams joined</span></div></div></div></div>
 <div class="wrap"><details class="jchapters"><summary>On this page</summary><div><a class="nc" href="#chapter-1">What I owned</a><a class="nc" href="#chapter-2">The revenue result</a><a class="nc" href="#chapter-3">How the motion was introduced</a><a class="nc" href="#chapter-4">The feedback loops</a><a class="nc" href="#chapter-5">Where users found value, stayed and brought their team</a><a class="nc" href="#chapter-6">Turning users into seats</a><a class="nc" href="#chapter-7">The moments that brought teammates in</a><a class="nc" href="#chapter-8">Expansion experiments</a><a class="nc" href="#chapter-9">Four revenue lines from one platform</a><a class="nc" href="#chapter-10">The numbers we ran the business on</a><a class="nc" href="#chapter-11">How it came together</a><a class="nc" href="#chapter-12">Judgment calls</a><a class="nc" href="#chapter-13">What it did for the business</a><a class="nc" href="#chapter-14">What we watched</a></div></details><div class="subnav"><a href="crowdbotics.html">Story</a><a href="cb_codeops.html">CodeOps</a><a href="cb_lead.html">How I led</a><a href="cb_product.html">Product screens</a><a href="cb_growth.html">Growth and pricing</a><a class="on" href="cb_commercial.html">Commercialization</a></div>
@@ -238,8 +280,8 @@ main#content{display:block}
 <div class="lbl">Roles <span class=pn>2</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:11.8px"><div class="card" style="padding:8px"><b>Builder</b><br><span style="color:#6e6e73">Edits the app. Uses a seat.</span></div><div class="card" style="padding:8px"><b>Approver</b><br><span style="color:#6e6e73">Reviews and approves releases.</span></div><div class="card" style="padding:8px"><b>Viewer</b><br><span style="color:#6e6e73">Previews and comments. Free.</span></div></div>
 <div class="lbl">People on this project</div><div style="display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #f0f1f4"><span style="width:24px;height:24px;border-radius:12px;background:#dbe4ff;display:inline-block;margin-right:10px"></span><b style="width:130px">Dana Ortiz</b><span style="color:#6e6e73;flex:1">Owner</span><span class="chip ">Builder</span></div><div style="display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #f0f1f4"><span style="width:24px;height:24px;border-radius:12px;background:#dbe4ff;display:inline-block;margin-right:10px"></span><b style="width:130px">Sam Lee</b><span style="color:#6e6e73;flex:1">Developer</span><span class="chip ">Builder</span></div><div style="display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #f0f1f4"><span style="width:24px;height:24px;border-radius:12px;background:#dbe4ff;display:inline-block;margin-right:10px"></span><b style="width:130px">Priya Rao</b><span style="color:#6e6e73;flex:1">Product manager</span><span class="chip x">Viewer</span></div><div style="display:flex;align-items:center;padding:5px 0;border-bottom:1px solid #f0f1f4"><span style="width:24px;height:24px;border-radius:12px;background:#dbe4ff;display:inline-block;margin-right:10px"></span><b style="width:130px">Marco Diaz</b><span style="color:#6e6e73;flex:1">Engineering lead</span><span class="chip p">Approver</span></div>
 <div style="display:flex;align-items:center;margin-top:12px;background:#f7f8fa;border-radius:8px;padding:10px 12px"><span>Your plan includes <b>3 builder seats</b>. This invite needs <b>1 more</b>.</span><span class=pn>3</span><span class="btn" style="margin-left:auto">Add a seat</span></div></div></div></div><div class="keys"><div><b>1</b><span>Sharing is framed around the project they already care about, not around buying seats.</span></div><div><b>2</b><span>Viewers and commenters were free, so a builder could pull in the whole team without asking for budget first. Builders used paid seats.</span></div><div><b>3</b><span>The seat prompt appears exactly when it is needed, in the flow, with a one-click answer.</span></div></div>
-<h2 id="chapter-7">The moments that brought teammates in</h2><p class="cap">Invites worked best when there was a real reason to bring someone in right then.</p><table class="gt"><tr><th>Moment</th><th>Prompt</th><th>What it did</th></tr><tr><td>After the first preview</td><td>Share a live link to show someone what you built</td><td>The first teammate usually arrives as a viewer</td></tr><tr><td>When leaving a comment thread</td><td>Mention a teammate to answer a question</td><td>Pulls in the person with the answer</td></tr><tr><td>Before a production release</td><td>Production needs an approver</td><td>Brings in the engineering lead or manager</td></tr><tr><td>When a module needs setup</td><td>Invite the developer who owns that system</td><td>Brings in a builder, which uses a seat</td></tr></table>
-<h2 id="chapter-8">Expansion experiments</h2><table class="gt"><tr><th>Experiment</th><th>Hypothesis</th><th>Change</th><th>Primary metric</th><th>Outcome</th></tr><tr><td>Free viewer seats</td><td>Letting teammates view and comment for free brings more people in, and some become builders</td><td>Viewer and commenter roles at no cost</td><td>Teammates per project; viewer to builder conversion</td><td><span class="res s">Shipped</span></td></tr><tr><td>Shareable preview link</td><td>A link to a running app spreads the product inside a company</td><td>One-click share from the canvas</td><td>New sign-ups from shared links</td><td><span class="res s">Shipped</span></td></tr><tr><td>Approver for production</td><td>Requiring an approver brings a decision maker into the account</td><td>Approval step before production deploys</td><td>Accounts with a second role; enterprise conversations</td><td><span class="res s">Shipped</span></td></tr><tr><td>Invite at the empty state</td><td>An invite prompt on day one helps teams start together</td><td>Invite step during onboarding</td><td>Teammates in week one</td><td><span class="res k">Killed: too early, hurt activation</span></td></tr><tr><td>Seat prompt in context</td><td>Asking for a seat at the moment of need converts better than a billing page</td><td>Add-a-seat inside the invite flow</td><td>Seat purchases per account</td><td><span class="res s">Shipped</span></td></tr><tr><td>Team templates</td><td>Templates for team workflows lead to shared projects</td><td>Templates with roles and review built in</td><td>Projects with more than one builder</td><td><span class="res i">Iterated: fewer, sharper templates</span></td></tr></table>
+<h2 id="chapter-7">The moments that brought teammates in</h2><p class="cap">Invites worked best when there was a real reason to bring someone in right then.</p><table class="rd-table gt"><tr><th scope="col">Moment</th><th scope="col">Prompt</th><th scope="col">What it did</th></tr><tr><td data-field="Moment"><span class="rd-cell">After the first preview</span></td><td data-field="Prompt"><span class="rd-cell">Share a live link to show someone what you built</span></td><td data-field="What it did"><span class="rd-cell">The first teammate usually arrives as a viewer</span></td></tr><tr><td data-field="Moment"><span class="rd-cell">When leaving a comment thread</span></td><td data-field="Prompt"><span class="rd-cell">Mention a teammate to answer a question</span></td><td data-field="What it did"><span class="rd-cell">Pulls in the person with the answer</span></td></tr><tr><td data-field="Moment"><span class="rd-cell">Before a production release</span></td><td data-field="Prompt"><span class="rd-cell">Production needs an approver</span></td><td data-field="What it did"><span class="rd-cell">Brings in the engineering lead or manager</span></td></tr><tr><td data-field="Moment"><span class="rd-cell">When a module needs setup</span></td><td data-field="Prompt"><span class="rd-cell">Invite the developer who owns that system</span></td><td data-field="What it did"><span class="rd-cell">Brings in a builder, which uses a seat</span></td></tr></table>
+<h2 id="chapter-8">Expansion experiments</h2><table class="rd-table gt"><tr><th scope="col">Experiment</th><th scope="col">Hypothesis</th><th scope="col">Change</th><th scope="col">Primary metric</th><th scope="col">Outcome</th></tr><tr><td data-field="Experiment"><span class="rd-cell">Free viewer seats</span></td><td data-field="Hypothesis"><span class="rd-cell">Letting teammates view and comment for free brings more people in, and some become builders</span></td><td data-field="Change"><span class="rd-cell">Viewer and commenter roles at no cost</span></td><td data-field="Primary metric"><span class="rd-cell">Teammates per project; viewer to builder conversion</span></td><td data-field="Outcome"><span class="rd-cell"><span class="res s">Shipped</span></span></td></tr><tr><td data-field="Experiment"><span class="rd-cell">Shareable preview link</span></td><td data-field="Hypothesis"><span class="rd-cell">A link to a running app spreads the product inside a company</span></td><td data-field="Change"><span class="rd-cell">One-click share from the canvas</span></td><td data-field="Primary metric"><span class="rd-cell">New sign-ups from shared links</span></td><td data-field="Outcome"><span class="rd-cell"><span class="res s">Shipped</span></span></td></tr><tr><td data-field="Experiment"><span class="rd-cell">Approver for production</span></td><td data-field="Hypothesis"><span class="rd-cell">Requiring an approver brings a decision maker into the account</span></td><td data-field="Change"><span class="rd-cell">Approval step before production deploys</span></td><td data-field="Primary metric"><span class="rd-cell">Accounts with a second role; enterprise conversations</span></td><td data-field="Outcome"><span class="rd-cell"><span class="res s">Shipped</span></span></td></tr><tr><td data-field="Experiment"><span class="rd-cell">Invite at the empty state</span></td><td data-field="Hypothesis"><span class="rd-cell">An invite prompt on day one helps teams start together</span></td><td data-field="Change"><span class="rd-cell">Invite step during onboarding</span></td><td data-field="Primary metric"><span class="rd-cell">Teammates in week one</span></td><td data-field="Outcome"><span class="rd-cell"><span class="res k">Killed: too early, hurt activation</span></span></td></tr><tr><td data-field="Experiment"><span class="rd-cell">Seat prompt in context</span></td><td data-field="Hypothesis"><span class="rd-cell">Asking for a seat at the moment of need converts better than a billing page</span></td><td data-field="Change"><span class="rd-cell">Add-a-seat inside the invite flow</span></td><td data-field="Primary metric"><span class="rd-cell">Seat purchases per account</span></td><td data-field="Outcome"><span class="rd-cell"><span class="res s">Shipped</span></span></td></tr><tr><td data-field="Experiment"><span class="rd-cell">Team templates</span></td><td data-field="Hypothesis"><span class="rd-cell">Templates for team workflows lead to shared projects</span></td><td data-field="Change"><span class="rd-cell">Templates with roles and review built in</span></td><td data-field="Primary metric"><span class="rd-cell">Projects with more than one builder</span></td><td data-field="Outcome"><span class="rd-cell"><span class="res i">Iterated: fewer, sharper templates</span></span></td></tr></table>
 <h2 id="chapter-9">Four revenue lines from one platform</h2><p class="cap">Most of the growth came from the SaaS side: subscriptions and seats. Enterprise revenue stayed cyclical and roughly flat.</p><div class="rev"><div class="rv"><b>Self-serve subscriptions</b><span>Individuals and small teams on Pro and Advanced, bought without a sales call</span><div class="d">New front door</div></div><div class="rv"><b>Seat expansion</b><span>More builders on the same account as teams grew</span><div class="d">Grew from inside accounts</div></div><div class="rv"><b>Enterprise licenses</b><span>Organization plans with controls, modules and support</span><div class="d">Steady but cyclical</div></div><div class="rv"><b>Embedded solutions</b><span>Delivery help for large customers, now a way to expand rather than the whole business</span><div class="d">Repositioned</div></div></div>
 <h2 id="chapter-10">The numbers we ran the business on</h2><p class="cap">One set of definitions shared by product, marketing, sales and finance.</p><div class="mets"><div class="mt"><div class="l">Acquisition</div><b>Qualified sign-ups</b><span>By channel and template</span></div><div class="mt"><div class="l">Activation</div><b>First running app</b><span>Share of sign-ups, and time to get there</span></div><div class="mt"><div class="l">Retention</div><b>Return to build</b><span>Week one and week four</span></div><div class="mt"><div class="l">Monetization</div><b>Trial to paid</b><span>And what triggered the upgrade</span></div><div class="mt"><div class="l">Expansion</div><b>Seats per account</b><span>Builders and total members</span></div><div class="mt"><div class="l">Virality</div><b>Invites per active user</b><span>And how many were accepted</span></div><div class="mt"><div class="l">Pipeline</div><b>Product-qualified accounts</b><span>Handed to sales, and win rate</span></div><div class="mt"><div class="l">Revenue</div><b>Recurring revenue</b><span>Growth and retention of existing accounts</span></div></div>
 <section class="bw" id="behind"><span class="bwk">Behind this work</span><h2 id="chapter-11">How it came together</h2><p class="cap">How product usage became a sales pipeline and seats became the main way accounts grew.</p><div class="proc"><div class="pr"><b>Define the signals</b><p>Which actions meant an account was ready: a second builder, several apps, production deploys, security questions.</p><span class=ar2>&rsaquo;</span></div><div class="pr"><b>Score accounts</b><p>Signals combined into a product-qualified account list, refreshed daily.</p><span class=ar2>&rsaquo;</span></div><div class="pr"><b>Agree the handoff</b><p>When sales reached out, what they saw about the account, and how fast.</p><span class=ar2>&rsaquo;</span></div><div class="pr"><b>Pilot with sales</b><p>A small group of accounts first, then scale once the win rate was proven.</p><span class=ar2>&rsaquo;</span></div><div class="pr"><b>Price for expansion</b><p>Seats and plans designed so growth inside an account was easy to buy.</p><span class=ar2>&rsaquo;</span></div><div class="pr"><b>Review</b><p>Monthly with sales and finance: conversion, expansion and what to change.</p></div></div>
@@ -284,5 +326,86 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  document.addEventListener('click',e=>{if(!local.contains(e.target)||e.target.closest('a'))close()});
  local.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus()}});
  local.addEventListener('focusout',e=>{if(e.relatedTarget&&!local.contains(e.relatedTarget))close()});
+})();
+
+;(()=>{
+ const items=[...document.querySelectorAll('main .win,main .app,main .frm,main .xlbox,main svg[viewBox^="0 0 1"]')].filter(el=>el.tagName!=='svg'||el.viewBox.baseVal.width>=1000);
+ if(!items.length || !window.HTMLDialogElement)return;
+ const dialog=document.createElement('dialog');
+ dialog.className='rd-view';
+ dialog.setAttribute('aria-labelledby','rd-title');
+ dialog.innerHTML='<div class="rd-top"><span id="rd-title"></span><button type="button" data-close autofocus>Close</button></div><div class="rd-pane" tabindex="0" role="region" aria-label="Expanded view"></div><div class="rd-tools"><button type="button" data-move="-1" aria-label="Zoom out">−</button><output aria-live="polite"></output><button type="button" data-move="1" aria-label="Zoom in">+</button><button type="button" data-fit>Fit</button><button type="button" data-size>100%</button></div>';
+ document.body.append(dialog);
+ const pane=dialog.querySelector('.rd-pane'), status=dialog.querySelector('output');
+ let current=null,level=1,fit=1;
+ function zoom(value,reset=false){
+   const x=(pane.scrollLeft+pane.clientWidth/2)/level,y=(pane.scrollTop+pane.clientHeight/2)/level;
+   level=Math.min(2.5,Math.max(fit,value));
+   current.art.style.zoom=level;
+   status.textContent=Math.round(level*100)+'%';
+   dialog.querySelector('[data-move="-1"]').disabled=level<=fit+.001;
+   dialog.querySelector('[data-move="1"]').disabled=level>=2.5;
+   pane.scrollLeft=reset?0:x*level-pane.clientWidth/2;
+   pane.scrollTop=reset?0:y*level-pane.clientHeight/2;
+ }
+ function measure(){
+   if(!current||!dialog.open)return;
+   fit=Math.min(1,(pane.clientWidth-38)/current.width,(pane.clientHeight-38)/current.height);
+   zoom(level);
+ }
+ dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-fit]').onclick=()=>zoom(fit,true);
+ dialog.querySelector('[data-size]').onclick=()=>zoom(1,true);
+ dialog.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>zoom(level*Math.pow(1.3,Number(b.dataset.move))));
+ dialog.addEventListener('close',()=>{
+   if(!current)return;
+   const entry=current;
+   current=null;
+   entry.stage.append(entry.art);
+   entry.stage.style.height='';
+   entry.size();
+   entry.button.focus({preventScroll:true});
+ });
+ new ResizeObserver(measure).observe(pane);
+ const heads=[...document.querySelectorAll('main h2,main h3')];
+ items.forEach(art=>{
+   const diagram=art.tagName==='svg';
+   const sheet=art.matches('.xlbox');
+   const base=diagram?art.viewBox.baseVal.width:art.matches('.frm')?435:sheet?600:art.matches('.app')?1040:980;
+   const title=art.querySelector('.wt,.logo,.xlt,.fh')?.textContent.trim()||heads.filter(h=>h.compareDocumentPosition(art)&Node.DOCUMENT_POSITION_FOLLOWING).pop()?.textContent.trim()||'Product view';
+   const box=document.createElement('div'),stage=document.createElement('div'),button=document.createElement('button');
+   box.className='rd-figure';
+   stage.className='rd-stage';
+   button.className='rd-open';
+   button.type='button';
+   button.innerHTML='<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>Expand '+(diagram?'diagram':sheet?'sheet':'screen');
+   button.setAttribute('aria-label',button.textContent+' · '+title);
+   button.setAttribute('aria-haspopup','dialog');
+   art.before(box);
+   box.append(stage,button);
+   stage.append(art);
+   art.classList.add('rd-art');
+   function size(){
+     if(art.parentNode!==stage||!stage.clientWidth)return;
+     const w=Math.max(base,stage.clientWidth);
+     art.style.width=w+'px';
+     art.style.zoom=String(Math.min(1,stage.clientWidth/w));
+   }
+   new ResizeObserver(size).observe(stage);
+   size();
+   function show(){
+     if(current)return;
+     size();
+     stage.style.height=stage.getBoundingClientRect().height+'px';
+     current={stage,art,size,button,width:parseFloat(art.style.width),height:art.getBoundingClientRect().height/parseFloat(art.style.zoom)};
+     dialog.querySelector('#rd-title').textContent=title;
+     pane.append(art);
+     dialog.showModal();
+     measure();
+     zoom(1,true);
+   }
+   button.onclick=show;
+   stage.onclick=e=>{if(!e.target.closest('a,button,input,select')&&!window.getSelection().toString())show()};
+ });
 })();
 </script></body></html>

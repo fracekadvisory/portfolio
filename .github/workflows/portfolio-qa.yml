@@ -7,7 +7,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,7 +49,7 @@ jobs:
                   await button.press('Escape');
                   if(await page.locator('#case-links').isVisible())errors.push(file+' local close');
                 }
-                for (const toggle of await page.locator('[data-tour] button').all()){
+                for (const toggle of await page.locator('[data-tour] button[aria-controls]').all()){
                   await toggle.click();
                   const id=await toggle.getAttribute('aria-controls');
                   if (!(await page.locator('#'+id).isVisible()))errors.push(file+' '+id);
@@ -59,6 +59,35 @@ jobs:
                   await section.click();
                   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))errors.push(file+' detail overflow');
                 }
+                const issues=await page.evaluate(async()=>{
+                  const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+                  const bad=[];
+                  await frame();
+                  for(const element of document.querySelectorAll('main .rd-table,main .rd-cell,main .rd-stage,main .win,main .app,main .rd-art')){
+                    if(element.clientWidth && element.scrollWidth > element.clientWidth+3) bad.push(element.className+' clipped '+element.clientWidth+'/'+element.scrollWidth);
+                  }
+                  const all=[...document.querySelectorAll('.rd-open')];
+                  if(location.pathname==='/cb_product.html' && all.length!==7)bad.push('missing product views');
+                  for(const b of all){
+                    if(!b.offsetWidth)continue;
+                    b.click();
+                    const dlg=document.querySelector('dialog[open]');
+                    if(!dlg){bad.push('no viewer');continue}
+                    dlg.querySelector('[data-fit]').click();
+                    const pane=dlg.querySelector('.rd-pane'),art=dlg.querySelector('.rd-art');
+                    if(!art||pane.scrollWidth>pane.clientWidth+3||pane.scrollHeight>pane.clientHeight+4)bad.push('bad fit '+b.textContent+' '+pane.clientWidth+'/'+pane.scrollWidth+' '+pane.clientHeight+'/'+pane.scrollHeight);
+                    dlg.querySelector('[data-size]').click();
+                    dlg.querySelector('[data-move="1"]').click();
+                    if(parseFloat(art.style.zoom)<=1)bad.push('zoom');
+                    dlg.querySelector('[data-close]').click();
+                    await frame();
+                    if(!b.parentNode.querySelector('.rd-art'))bad.push('close');
+                  }
+                  if(document.documentElement.scrollWidth>innerWidth)bad.push('expanded overflow');
+                  return bad;
+                });
+                if(issues.length)console.log(file,width,JSON.stringify(issues));
+                issues.forEach(d=>errors.push(file+' '+width+' '+d));
               }
               console.log(file,errors.length);
             }
@@ -95,8 +124,8 @@ jobs:
           git config user.email "jfracek5050@gmail.com"
           git rm --cached .github/workflows/portfolio-qa.yml
           git add img/thumb_*.jpg
-          candidate=$(git commit-tree "$(git write-tree)" -p 2c67284fadc165092641377297387d0e5763cbd6 -m "Trace App Store discovery, CodeOps and Common Ground, clarify ARR and refine mobile navigation")
+          candidate=$(git commit-tree "$(git write-tree)" -p 040da4acdbe4fe5d0028de15b0a9938575c95966 -m "Document product leadership and agent grading, make product evidence accessible on phones and add hands-on decisions")
           git add review-*.jpg
           sheets=$(git commit-tree "$(git write-tree)" -p "$candidate" -m "Review responsive screenshots")
-          git push origin "$sheets:refs/heads/portfolio-layout-441dbab"
-          git push origin "$candidate:refs/heads/portfolio-candidate-441dbab"
+          git push origin "$sheets:refs/heads/portfolio-layout-952495a"
+          git push origin "$candidate:refs/heads/portfolio-candidate-952495a"
