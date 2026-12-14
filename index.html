@@ -257,14 +257,8 @@ main#content{display:block}
 .jf .by{letter-spacing:-.02em}
 .jf .facts a:hover strong{color:#06c}
 .jf .actions a{display:inline-flex;align-items:center;min-height:44px}
-.jf .fv-marks{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(3px,.46vw,7px);width:100%;margin:0 0 32px}
-.jf .fv-marks i{display:block;aspect-ratio:1;border-radius:24%;background:#fff;opacity:.16}
-.jf .fv-marks i:nth-child(-n+16){opacity:.94}
-.jf .fv-marks i:nth-child(n+17):nth-child(-n+32){opacity:.6}
-.jf .fv-marks i:nth-child(n+33):nth-child(-n+48){opacity:.34}
 .jf .mini svg.fv-art{width:100%;height:auto}
 .jf .mini{margin-top:auto}
-.jf .paper.ink .fv-marks{margin-top:auto}
 .jf .paper.ink .years{margin-top:0}
 .jf .fv-callout{display:block;margin-top:22px}
 .jf .intro{padding-block:clamp(50px,5vw,75px)}
@@ -384,7 +378,7 @@ main>.now{max-width:1100px;margin:42px auto!important}
  <a href="crowdbotics.html#tour-crowdbotics" class="mini pr-preview nc"><b>Inside CodeOps</b><svg aria-hidden="true" viewBox="0 0 440 72" fill="none" class="fv-art" xmlns="http://www.w3.org/2000/svg"><path d="M55 28H385" stroke="#d2d2d7" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><g class="trace"><path d="M55 28H275" stroke="#0071e3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g><circle cx="55" cy="28" r="8" fill="#0071e3" stroke="white" stroke-width="3"/><text x="55" y="60" font-size="16" font-weight="600" text-anchor="middle" fill="#545459">Plan</text><circle cx="165" cy="28" r="8" fill="#0071e3" stroke="white" stroke-width="3"/><text x="165" y="60" font-size="16" font-weight="600" text-anchor="middle" fill="#545459">Retrieve</text><circle cx="275" cy="28" r="8" fill="#0071e3" stroke="white" stroke-width="3"/><text x="275" y="60" font-size="16" font-weight="600" text-anchor="middle" fill="#0071e3">Build</text><circle cx="385" cy="28" r="8" fill="#d2d2d7" stroke="white" stroke-width="3"/><text x="385" y="60" font-size="16" font-weight="600" text-anchor="middle" fill="#545459">Review</text></svg><span>Trace a rental app from plan to release ›</span></a></article>
  <article class="paper ink"><small>Apple &nbsp; / &nbsp; Principal Product Manager</small><h3>Finding the right app.</h3><p>I worked on customer experience and search at launch. By 2014, I led five product managers across the App Store portfolio.</p>
  <a href="apple.html" class="nc">Follow the App Store story ›</a>
- <a href="apple.html#apple-view-1" class="pr-field nc"><svg aria-hidden="true" viewBox="0 0 440 190" fill="none" class="fv-art" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid-home" patternUnits="userSpaceOnUse" width="5" height="5"><circle cx="2.5" cy="2.5" r="1.44" fill="#88888e"/></pattern></defs><rect x="20" y="30" width="400" height="150" fill="url(#grid-home)"/><circle cx="22.5" cy="32.5" r="6" stroke="white" stroke-width="1.5" fill="#0071e3"/><path d="M28 29L47 12H63" stroke="white" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><text x="118" y="17" font-size="16" font-weight="600" text-anchor="middle" fill="white">500 apps</text></svg><span>One dot represents the entire launch catalog ›</span></a><div class="years"><span>July 2008<strong>500</strong>apps at launch</span><span>June 2014<strong>1.2M</strong>apps in the store</span></div></article>
+ <a href="apple.html#tour-apple" class="pr-field nc"><svg aria-hidden="true" viewBox="0 0 440 190" fill="none" class="fv-art" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid-home" patternUnits="userSpaceOnUse" width="5" height="5"><circle cx="2.5" cy="2.5" r="1.44" fill="#88888e"/></pattern></defs><rect x="20" y="30" width="400" height="150" fill="url(#grid-home)"/><circle cx="22.5" cy="32.5" r="6" stroke="white" stroke-width="1.5" fill="#0071e3"/><path d="M28 29L47 12H63" stroke="white" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"/><text x="118" y="17" font-size="16" font-weight="600" text-anchor="middle" fill="white">500 apps</text></svg><span>One dot represents the entire launch catalog ›</span></a><div class="years"><span>July 2008<strong>500</strong>apps at launch</span><span>June 2014<strong>1.2M</strong>apps in the store</span></div></article>
  </div>
  <article class="strip"><div><small>LawnStarter &nbsp; / &nbsp; Head of Product and GM</small><h3>A lean team built ProBase.</h3><p>We opened the platform to 10,000+ pros. I led the design of Common Ground, a company effort to give agents the context behind our code and business decisions.</p><a href="lawnstarter.html#tour-ground" class="nc">Explore Common Ground ›</a></div><div class="number"><strong>150+</strong>skills in Common Ground</div></article>
 </section>
@@ -437,10 +431,8 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  const reveal=()=>{
     const target=document.getElementById(location.hash.slice(1));
     if(!target)return;
-    if(target.classList.contains('fv-panel')){
-      const tour=target.closest('[data-tour]');
-      Array.from(tour.querySelectorAll("button")).find(b=>b.getAttribute("aria-controls")===target.id)?.click();
-      tour.scrollIntoView();
+    if(target.id==='tour-apple'){
+      target.querySelectorAll('button')[1].click();
     }
     const closed=target.closest('details.fv-more:not([open])');
     if(closed){closed.open=true;target.scrollIntoView();}

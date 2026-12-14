@@ -245,14 +245,8 @@ main#content{display:block}
 .jf .by{letter-spacing:-.02em}
 .jf .facts a:hover strong{color:#06c}
 .jf .actions a{display:inline-flex;align-items:center;min-height:44px}
-.jf .fv-marks{display:grid;grid-template-columns:repeat(16,1fr);gap:clamp(3px,.46vw,7px);width:100%;margin:0 0 32px}
-.jf .fv-marks i{display:block;aspect-ratio:1;border-radius:24%;background:#fff;opacity:.16}
-.jf .fv-marks i:nth-child(-n+16){opacity:.94}
-.jf .fv-marks i:nth-child(n+17):nth-child(-n+32){opacity:.6}
-.jf .fv-marks i:nth-child(n+33):nth-child(-n+48){opacity:.34}
 .jf .mini svg.fv-art{width:100%;height:auto}
 .jf .mini{margin-top:auto}
-.jf .paper.ink .fv-marks{margin-top:auto}
 .jf .paper.ink .years{margin-top:0}
 .jf .fv-callout{display:block;margin-top:22px}
 .jf .intro{padding-block:clamp(50px,5vw,75px)}
@@ -396,10 +390,8 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  const reveal=()=>{
     const target=document.getElementById(location.hash.slice(1));
     if(!target)return;
-    if(target.classList.contains('fv-panel')){
-      const tour=target.closest('[data-tour]');
-      Array.from(tour.querySelectorAll("button")).find(b=>b.getAttribute("aria-controls")===target.id)?.click();
-      tour.scrollIntoView();
+    if(target.id==='tour-apple'){
+      target.querySelectorAll('button')[1].click();
     }
     const closed=target.closest('details.fv-more:not([open])');
     if(closed){closed.open=true;target.scrollIntoView();}

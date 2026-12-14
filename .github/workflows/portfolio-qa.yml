@@ -98,5 +98,5 @@ jobs:
           candidate=$(git commit-tree "$(git write-tree)" -p 2c67284fadc165092641377297387d0e5763cbd6 -m "Trace App Store discovery, CodeOps and Common Ground, clarify ARR and refine mobile navigation")
           git add review-*.jpg
           sheets=$(git commit-tree "$(git write-tree)" -p "$candidate" -m "Review responsive screenshots")
-          git push origin "$sheets:refs/heads/portfolio-layout-1ea814d"
-          git push origin "$candidate:refs/heads/portfolio-candidate-1ea814d"
+          git push origin "$sheets:refs/heads/portfolio-layout-441dbab"
+          git push origin "$candidate:refs/heads/portfolio-candidate-441dbab"
