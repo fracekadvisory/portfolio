@@ -196,6 +196,16 @@ main#content{display:block}
 .jchapters div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px 24px;padding:18px 0}
 .jchapters a{font:500 15px/1.5 Inter,sans-serif;text-decoration:none;color:#06c}
 .jchapters a:hover{text-decoration:underline}
+.jl .pr-switch{display:none}
+@media(max-width:1050px){
+ .jl .jli{height:48px;justify-content:space-between;position:relative}
+ .jl .pr-switch{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;color:#1d1d1f;background:none;border:0;font:500 14px Inter,sans-serif}
+ .jl .pr-switch:after{content:"";width:7px;height:7px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg)}
+ .jl .pr-switch[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+ .jl .jli .jlk{display:none;position:absolute;inset:100% 0 auto;max-height:65vh;overflow:auto;flex-direction:column;align-items:start;gap:0;background:white;padding:10px 22px 20px;box-shadow:0 18px 24px #0001;mask-image:none}
+ .jl .pr-switch[aria-expanded=true]+.jlk{display:flex}
+ .jl .jli .jlk a{font-size:16px;line-height:36px}
+}
 .fv{--ink:#1d1d1f;--dim:#59595e;--wash:#f5f5f7;--rule:#d9d9de;--gap:clamp(48px,6.25vw,88px);background:white;color:var(--ink);font:400 17px/1.55 Inter,Arial,sans-serif;text-align:left;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
 .fv *{box-sizing:border-box}
 .fv :is(.fv-in,.fv-tour,.fv-scores,.fv-trails,.fv-entry,.fv-timeline,.fv-list){width:min(1100px,calc(100% - 48px));margin-inline:auto}
@@ -309,15 +319,62 @@ main#content{display:block}
 main>.now{max-width:1100px;margin:42px auto!important}
 @media(max-width:1148px){main>.now{margin:36px 24px!important}}
 @media(max-width:740px){.jf .by{display:block;padding-top:2px}.jf .by span{display:block;margin:3px 0 0;font-size:14px}}
-</style></head><body><a class="jskip" href="#content">Skip to content</a><nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav><main id="content" tabindex="-1"><nav class="snav"><div class="in"><a class="nm" href="index.html">Jay Fracek</a><a class="l" href="index.html">Work</a><a class="l" href="hire.html">How I work</a><a class="l" href="story.html">My story</a><a class="l" href="operating.html">How I run product</a><a class="l" href="leadership.html">Leadership</a><a class="l" href="questions.html">Q&amp;A</a><a class="l" href="skills.html">AI PM skills</a><a class="l" href="ic.html">Principal roles</a><a class="l on" href="numbers.html">The numbers</a><a class="l" href="pls.html">PLS Logistics</a><a class="l" href="crowdbotics.html">Crowdbotics</a><a class="l" href="apple.html">Apple</a><a class="l" href="lawnstarter.html">LawnStarter</a><a class="l" href="gs1.html">GS1</a><a class="l" href="crowncastle.html">Crown Castle</a></div></nav><div class="hero"><div class="hin"><div class="kick">The numbers</div><h1>What each number measures, and my part in it</h1><div class="role">Baselines, periods, what drove each result, and whether it was mine or the company's</div><div class="tiles"><div class=tile><b>~4x</b><span>Crowdbotics ARR, $10M to $40M</span></div><div class=tile><b>$35M</b><span>PLS Pro ARR</span></div><div class=tile><b>~900x</b><span>GoShip, about $10K a year to $9M ARR</span></div><div class=tile><b>~$200M</b><span>PLS SaaS IP sale</span></div></div></div></div><div class="wrap"><p class="lede">The figures below distinguish the products I owned, the company results I helped deliver and the audiences we reached.</p>
+.jf .pr-guide{display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:16px;padding:0 0 36px;margin-bottom:52px;border-bottom:1px solid #d2d2d7}
+.jf .pr-guide strong{font:600 20px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.jf .paper .pr-preview,.jf .paper .pr-field{display:block;margin-top:auto;box-sizing:border-box;width:100%;font-size:14px}
+.jf .paper .pr-preview{padding:22px}
+.jf .pr-preview .fv-art{margin:16px auto 12px}
+.jf .paper .pr-field{color:#eee;padding:16px 0 20px}
+.jf .paper .pr-field svg{max-height:158px;margin-bottom:10px}
+.pr-ground{padding-block:clamp(48px,6vw,82px)}
+.fv .fv-tour{scroll-margin-top:75px}
+.fv .pr-bind,.fv .pr-brief{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px;margin-bottom:18px;background:#f5f5f7;border-radius:12px;font:500 16px/1.45 Inter,sans-serif}
+.fv .pr-bind code{color:#06c;font:14px/1.65 monospace}
+.fv .pr-bind small{color:#57575b;font-size:14px}
+.fv #tour-apple .fv-art{max-height:none}
+.fv #tour-apple .fv-window:has(pattern){background:#1d1d1f;color:white}
+.fv #tour-apple .fv-window:has(pattern) :is(dt,dd,.fv-caption,.fv-caption b,.fv-caption span){color:#fff}
+.fv #tour-apple .fv-window:has(pattern) dl div{border-color:#525257}
+.fv #tour-apple .fv-window:has(pattern) .fv-art{background:#fff;border-radius:8px}
+.fv #tour-apple #apple-view-1 pattern circle{opacity:.23}
+.fv .fv-index{scroll-margin-top:70px}
+@media(max-width:780px){
+ .jf .pr-guide{display:grid;grid-template-columns:1fr;gap:0;padding-bottom:24px;margin-bottom:36px}
+ .jf .pr-guide a{display:flex;align-items:center;min-height:44px}
+ .jf .pr-guide strong{margin-bottom:8px}
+ .fv .fv-panel{align-items:start}
+ .fv .fv-index{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+ .fv .fv-index a{display:flex;align-items:center;min-height:44px}
+ .fv .fv-window dl div{gap:10px}
+ .fv .pr-bind,.fv .pr-brief{font-size:14px;padding:14px}
+ .fv .pr-bind code{font-size:12px}
+}
+@media(max-width:520px){
+ .jf .intro .actions{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}
+ .jf .intro .actions .go{grid-column:1/-1;justify-content:center}
+ .jf .intro .actions a{justify-content:center;font-size:15px}
+ .fv .fv-controls{justify-content:space-between;gap:0 8px}
+ .fv .fv-controls button{font-size:clamp(12px,3.5vw,15px)}
+ .fv .fv-caption{gap:8px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fv-panel:not([hidden]) .trace path,.jf .screen .trace path,.jf .pr-preview:hover .trace path{stroke-dasharray:480;animation:pr-path .85s ease-out both}
+ @keyframes pr-path{from{stroke-dashoffset:480}to{stroke-dashoffset:0}}
+ .jf .screen .fv-art g[transform]{transition:translate .38s ease}
+ .jf .screen:has(.switch button:nth-child(2)[aria-pressed=true]) .fv-art g[transform]{translate:85px -15px}
+ .jf .screen:has(.switch button:nth-child(3)[aria-pressed=true]) .fv-art g[transform]{translate:183px -45px}
+}
+
+.jf .paper .pr-field,.jf .paper .pr-preview{margin-bottom:0}
+</style></head><body><a class="jskip" href="#content">Skip to content</a><nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav><main id="content" tabindex="-1"><nav class="snav"><div class="in"><a class="nm" href="index.html">Jay Fracek</a><a class="l" href="index.html">Work</a><a class="l" href="hire.html">How I work</a><a class="l" href="story.html">My story</a><a class="l" href="operating.html">How I run product</a><a class="l" href="leadership.html">Leadership</a><a class="l" href="questions.html">Q&amp;A</a><a class="l" href="skills.html">AI PM skills</a><a class="l" href="ic.html">Principal roles</a><a class="l on" href="numbers.html">The numbers</a><a class="l" href="pls.html">PLS Logistics</a><a class="l" href="crowdbotics.html">Crowdbotics</a><a class="l" href="apple.html">Apple</a><a class="l" href="lawnstarter.html">LawnStarter</a><a class="l" href="gs1.html">GS1</a><a class="l" href="crowncastle.html">Crown Castle</a></div></nav><div class="hero"><div class="hin"><div class="kick">The numbers</div><h1>What each number measures, and my part in it</h1><div class="role">Baselines, periods, what drove each result, and whether it was mine or the company's</div><div class="tiles"><div class=tile><b>$40M</b><span>Crowdbotics ARR, up from under $10M</span></div><div class=tile><b>$35M</b><span>PLS Pro ARR</span></div><div class=tile><b>~900x</b><span>GoShip, about $10K a year to $9M ARR</span></div><div class=tile><b>~$200M</b><span>PLS SaaS IP sale</span></div></div></div></div><div class="wrap"><p class="lede">The figures below distinguish the products I owned, the company results I helped deliver and the audiences we reached.</p>
 <div class="cohead"><span class="co own" style="display:inline-block;border-radius:980px;padding:4px 11px;font-weight:600">Directly driven by my work</span><span class="co con" style="display:inline-block;border-radius:980px;padding:4px 11px;font-weight:600">Company outcome I contributed to</span><span class="co reach" style="display:inline-block;border-radius:980px;padding:4px 11px;font-weight:600">Reach, not active use</span></div>
 <h2>Crowdbotics, 2021 to 2026</h2><div class="fv"><div class="fv-links"><a class="nc" href="cb_growth.html">See the growth model ›</a></div></div>
-<div class="nx"><div class="nc"><div class="nbig"><b>~4x</b><span>Company ARR, $10M to $40M</span><span class="co">Company outcome I contributed to</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Company annual recurring revenue</p></div><div><div class=k>From and to</div><p>$10M to $40M during the product era</p></div><div><div class=k>Period</div><p>From the SaaS launch through CodeOps, 2021 to 2026</p></div><div><div class=k>Starting point</div><p>When I joined, annual revenue was under $10M and came mostly from projects. The growth multiple compares recurring revenue at the start of the SaaS business with $40M ARR.</p></div><div><div class=k>Where it came from</div><p>Primarily SaaS: self-service trials converting to paid plans and seats growing inside accounts. Enterprise revenue was cyclical and stayed roughly flat.</p></div><div><div class=k>My part</div><p>I built the SaaS product, the self-service funnel and the growth program, and led the move to CodeOps, the product the SaaS growth ran on.</p></div><div class=full><div class=k>What drove it</div><ul><li>Self-service trials turning into paid plans</li>
+<div class="nx"><div class="nc"><div class="nbig"><b>$40M</b><span>Company ARR, up from under $10M</span><span class="co own">Directly driven by my work</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Company annual recurring revenue</p></div><div><div class=k>From and to</div><p>Under $10M to $40M</p></div><div><div class=k>Period</div><p>From the SaaS launch through CodeOps, 2021 to 2026</p></div><div><div class=k>Starting point</div><p>When I joined, annual revenue was under $10M and came mostly from projects. The growth multiple compares recurring revenue at the start of the SaaS business with $40M ARR.</p></div><div><div class=k>Where it came from</div><p>Primarily SaaS: self-service trials converting to paid plans and seats growing inside accounts. Enterprise revenue was cyclical and stayed roughly flat.</p></div><div><div class=k>My part</div><p>I built the SaaS product, the self-service funnel and the growth program, and led the move to CodeOps, the product the SaaS growth ran on.</p></div><div class=full><div class=k>What drove it</div><ul><li>Self-service trials turning into paid plans</li>
 <li>Seats growing inside accounts as teams joined</li>
 <li>CodeOps and its AI capabilities making the product worth paying for</li>
 <li>Marketplace modules, connectors and AI tools resold with our margins</li>
-<li>Enterprise: cyclical and roughly flat across the period</li></ul></div></div><div class="bridge"><div class="br2"><b>$7–8M</b><div class="bar" style="height:22%;background:#c7c7cc"></div><span>Revenue when I joined, mostly projects, 2021</span></div><div class="br2"><b>$10M</b><div class="bar" style="height:25%;background:#86868b"></div><span>ARR at the start of the product era</span></div><div class="br2"><b>$40M</b><div class="bar" style="height:100%;background:#0071e3"></div><span>ARR after the SaaS product, funnel and CodeOps</span></div></div></div></div>
-<div class="nc"><div class="nbig"><b>85%</b><span>Sign-up to adoption</span><span class="co own">Directly driven by my work</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Share of new sign-ups who went on to adopt the platform, building on their project after the first session</p></div><div><div class=k>Not the same as</div><p>Trial-to-paid conversion</p></div><div><div class=k>Period</div><p>The self-service trial era</p></div><div><div class=k>What drove it</div><p>Template-first onboarding, Figma import up front, behavior-triggered messages, and full features in the trial</p></div></div></div></div>
+<li>Enterprise: cyclical and roughly flat across the period</li></ul></div></div></div></div>
+<div class="nc"><div class="nbig"><b>85%</b><span>Sign-up to adoption</span><span class="co own">Directly driven by my work</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Share of new sign-ups who went on to adopt the platform, building on their project after the first session</p></div><div><div class=k>Not the same as</div><p>Trial-to-paid conversion</p></div><div><div class=k>Period</div><p>Self-service trials. We tracked whether new signups returned to the same project in the following weeks.</p></div><div><div class=k>What drove it</div><p>Template-first onboarding, Figma import up front, behavior-triggered messages, and full features in the trial</p></div></div></div></div>
 <div class="nc"><div class="nbig"><b>72%</b><span>Enterprise accounts upgraded to the AI suite</span><span class="co own">Directly driven by my work</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Share of a board management software client's enterprise accounts that upgraded to the AI suite</p></div><div><div class=k>My part</div><p>Led the AI strategy and the retrieval capability that let board members ask questions during live meetings</p></div><div><div class=k>Scope</div><p>One client engagement, not the whole company</p></div></div></div></div>
 <div class="nc"><div class="nbig"><b>90%+</b><span>Enterprise adoption of the marketplace</span><span class="co own">Directly driven by my work</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Share of enterprise customers using the marketplace of modules, connectors and integrations</p></div><div><div class=k>Scope</div><p>The broader marketplace, not MCP specifically</p></div></div></div></div>
 <div class="nc"><div class="nbig"><b>$62M</b><span>Raised: $22M Series A, $40M Series B</span><span class="co con">Company outcome I contributed to</span></div><div><div class="nd"><div><div class=k>Measure</div><p>Capital raised across two rounds</p></div><div><div class=k>My part</div><p>The product story and roadmap investors bought into</p></div><div><div class=k>Owned by</div><p>The CEO and the company</p></div></div></div></div>
@@ -375,6 +432,11 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  const reveal=()=>{
     const target=document.getElementById(location.hash.slice(1));
     if(!target)return;
+    if(target.classList.contains('fv-panel')){
+      const tour=target.closest('[data-tour]');
+      Array.from(tour.querySelectorAll("button")).find(b=>b.getAttribute("aria-controls")===target.id)?.click();
+      tour.scrollIntoView();
+    }
     const closed=target.closest('details.fv-more:not([open])');
     if(closed){closed.open=true;target.scrollIntoView();}
  };
@@ -394,5 +456,15 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  const buttons=demo.querySelectorAll('button'),states=demo.querySelectorAll('dl');
  buttons.forEach((b,i)=>b.addEventListener('click',()=>{buttons.forEach((other,k)=>{other.setAttribute('aria-pressed',String(k===i));states[k].hidden=k!==i})}))
  });
+})();
+;(()=>{
+ const local=document.querySelector('.jl');
+ if(!local)return;
+ const toggle=local.querySelector('.pr-switch');
+ const close=()=>toggle.setAttribute('aria-expanded','false');
+ toggle.addEventListener('click',()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true')));
+ document.addEventListener('click',e=>{if(!local.contains(e.target)||e.target.closest('a'))close()});
+ local.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus()}});
+ local.addEventListener('focusout',e=>{if(e.relatedTarget&&!local.contains(e.relatedTarget))close()});
 })();
 </script></body></html>
