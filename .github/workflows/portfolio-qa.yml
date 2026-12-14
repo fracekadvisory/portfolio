@@ -42,6 +42,13 @@ jobs:
                 defects.forEach(d=>errors.push(file+' '+width+' '+d));
                 if(width!==768)await page.screenshot({path:process.env.RUNNER_TEMP+'/'+file+'-'+width+'.png',fullPage:true});
                 if(width===1280&&file!=='404.html') await page.screenshot({path:process.env.RUNNER_TEMP+'/'+file.slice(0,-5)+'.png'});
+                if(width<1050 && await page.locator('.pr-switch').count()){
+                  const button=page.locator('.pr-switch');
+                  await button.click();
+                  if(!await page.locator('#case-links').isVisible())errors.push(file+' local nav');
+                  await button.press('Escape');
+                  if(await page.locator('#case-links').isVisible())errors.push(file+' local close');
+                }
                 for (const toggle of await page.locator('[data-tour] button').all()){
                   await toggle.click();
                   const id=await toggle.getAttribute('aria-controls');
@@ -88,8 +95,8 @@ jobs:
           git config user.email "jfracek5050@gmail.com"
           git rm --cached .github/workflows/portfolio-qa.yml
           git add img/thumb_*.jpg
-          candidate=$(git commit-tree "$(git write-tree)" -p 66a95a504d2c764410e4ed4ea5be99f196ef77e6 -m "Showcase investment decisions, six interactive product stories and distinct paths for leaders and principal PMs")
+          candidate=$(git commit-tree "$(git write-tree)" -p 2c67284fadc165092641377297387d0e5763cbd6 -m "Trace App Store discovery, CodeOps and Common Ground, clarify ARR and refine mobile navigation")
           git add review-*.jpg
           sheets=$(git commit-tree "$(git write-tree)" -p "$candidate" -m "Review responsive screenshots")
-          git push origin "$sheets:refs/heads/portfolio-layout-e27fd68"
-          git push origin "$candidate:refs/heads/portfolio-candidate-e27fd68"
+          git push origin "$sheets:refs/heads/portfolio-layout-1ea814d"
+          git push origin "$candidate:refs/heads/portfolio-candidate-1ea814d"
