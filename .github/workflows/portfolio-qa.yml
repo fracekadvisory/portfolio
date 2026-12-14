@@ -88,8 +88,8 @@ jobs:
           git config user.email "jfracek5050@gmail.com"
           git rm --cached .github/workflows/portfolio-qa.yml
           git add img/thumb_*.jpg
-          candidate=$(git commit-tree "$(git write-tree)" -p 1fb7e906e5ba7c1604f4429fc2dd62baa1e99469 -m "Showcase investment decisions, six interactive product stories and distinct paths for leaders and principal PMs")
+          candidate=$(git commit-tree "$(git write-tree)" -p 66a95a504d2c764410e4ed4ea5be99f196ef77e6 -m "Showcase investment decisions, six interactive product stories and distinct paths for leaders and principal PMs")
           git add review-*.jpg
           sheets=$(git commit-tree "$(git write-tree)" -p "$candidate" -m "Review responsive screenshots")
-          git push origin "$sheets:refs/heads/portfolio-layout-6c2af5d"
-          git push origin "$candidate:refs/heads/portfolio-candidate-6c2af5d"
+          git push origin "$sheets:refs/heads/portfolio-layout-e27fd68"
+          git push origin "$candidate:refs/heads/portfolio-candidate-e27fd68"
