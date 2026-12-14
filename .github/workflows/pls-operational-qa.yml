@@ -1,0 +1,120 @@
+name: PLS operational screen checks
+on:
+  push:
+    branches: [portfolio-pls-screens-qa-ee0719b]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Prepare browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          python3 -m http.server 8129 --bind 127.0.0.1 >/tmp/server.log 2>&1 &
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+      - name: Check responsive screens and links
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright'), fs=require('fs'), path=require('path');
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            const page=await browser.newPage({reducedMotion:'reduce'});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            page.on('console',m=>{if(m.type()==='error') errors.push(m.text())});
+            const localLinks=async()=>{
+              const hrefs=await page.locator('a[href]').evaluateAll(xs=>xs.map(a=>a.getAttribute('href')));
+              for(const href of new Set(hrefs)){
+                if(/^(https?:|mailto:|tel:|data:|\/\/)/i.test(href))continue;
+                const [name,id]=href.split('#');
+                const file=name||'details.html';
+                if(!fs.existsSync(file)){errors.push('missing '+href);continue}
+                if(id && !fs.readFileSync(file,'utf8').match(new RegExp('id=["\']'+id.replace(/[^a-zA-Z0-9_-]/g,'')+'["\']')))errors.push('missing anchor '+href);
+              }
+            };
+            for(const width of [390,768,1280]){
+              await page.setViewportSize({width,height:750});
+              await page.goto('http://127.0.0.1:8129/details.html');
+              await page.evaluate(()=>document.fonts.ready);
+              const screenCount=await page.locator('.pls-operational .pls-demo').count();
+              if(screenCount!==4)errors.push('Expected four screens, got '+screenCount);
+              if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))errors.push('page overflow '+width);
+              const defects=await page.evaluate(async()=>{
+                await Promise.all([...document.images].filter(i=>i.hasAttribute('src')).map(i=>i.decode().catch(()=>{})));
+                const bad=[...document.images].filter(i=>i.hasAttribute('src')&&!i.naturalWidth).map(i=>i.src);
+                for(const el of document.querySelectorAll('.pls-demo,.pls-demo .pd-panel,.pls-demo .pd-work,.pls-demo .pd-demo-table,.pls-demo .pd-top,.pls-demo .pd-tabs,.pls-demo .pd-cols,.pls-demo .pd-paper')){
+                  if(el.clientWidth&&el.scrollWidth>el.clientWidth+3)bad.push('clipped '+el.className+' '+el.clientWidth+'/'+el.scrollWidth);
+                }
+                return bad;
+              });
+              defects.forEach(d=>errors.push(width+' '+d));
+              if(width<1050){
+                const b=page.locator('.pr-switch');await b.click();if(!await page.locator('#case-links').isVisible())errors.push('mobile local nav');await b.press('Escape');
+                const m=page.locator('.jnb');await m.click();if(!await page.locator('#site-links').isVisible())errors.push('mobile global nav');await m.press('Escape');
+              }
+              for(const id of ['load-transaction','load-tracking','document-manager','load-settlement']){
+                const a=page.locator('.pd-jump a[href="#'+id+'"]');
+                await a.click(); await page.waitForTimeout(40);
+                if(!await page.locator('#'+id).isVisible())errors.push('jump '+id);
+              }
+              const buttons=page.locator('.pls-operational .rd-open');
+              if(await buttons.count()!==4)errors.push('missing expand buttons');
+              for(let i=0;i<await buttons.count();i++){
+                await buttons.nth(i).click();const dlg=page.locator('dialog.rd-view[open]');
+                if(!await dlg.isVisible()){errors.push('viewer did not open '+i);continue}
+                await dlg.locator('[data-fit]').click();await page.waitForTimeout(100);
+                const fit=await dlg.evaluate(d=>{const pane=d.querySelector('.rd-pane'),art=d.querySelector('.rd-art');return !!art&&pane.scrollWidth<=pane.clientWidth+3&&pane.scrollHeight<=pane.clientHeight+4});
+                if(!fit)errors.push('fit failed '+width+' '+i);
+                await dlg.locator('[data-size]').click();await dlg.locator('[data-move="1"]').click();
+                const zoom=await dlg.locator('.rd-art').evaluate(a=>parseFloat(a.style.zoom));
+                if(zoom<=1)errors.push('zoom failed '+width+' '+i);
+                await dlg.locator('[data-close]').click();
+                if(await dlg.count())errors.push('close failed');
+                if(!await page.locator('.pls-operational .rd-stage .pls-demo').nth(i).isVisible())errors.push('restore failed');
+              }
+              if(width===1280){
+                await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:process.env.RUNNER_TEMP+'/details-thumb.png'});
+                for(let i=0;i<4;i++)await page.locator('.pls-operational .pls-demo').nth(i).screenshot({path:process.env.RUNNER_TEMP+'/pls-screen-'+i+'.png'});
+                await localLinks();
+              }
+              if(width===390){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:process.env.RUNNER_TEMP+'/details-mobile.png',fullPage:true})}
+              console.log('details',width,'screenCount',screenCount,'errors',errors.length);
+            }
+            await browser.close();
+            if(errors.length)throw Error(errors.join('\n'));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          from pathlib import Path
+          d=Path(os.environ['RUNNER_TEMP'])
+          im=Image.open(d/'details-thumb.png')
+          assert im.size==(1280,750)
+          im.convert('RGB').resize((640,375),Image.Resampling.LANCZOS).save('img/thumb_details.jpg',quality=88,optimize=True)
+          for n in range(4):
+              im=Image.open(d/f'pls-screen-{n}.png')
+              im.convert('RGB').save(d/f'pls-screen-{n}.jpg',quality=92)
+          PY
+      - name: Store verified preview images
+        uses: actions/upload-artifact@v4
+        with:
+          name: pls-operational-preview
+          path: |
+            ${{ runner.temp }}/pls-screen-*.jpg
+            ${{ runner.temp }}/details-mobile.png
+            ${{ runner.temp }}/details-thumb.png
+      - name: Prepare clean release candidate
+        run: |
+          git config user.name "Jay Fracek"
+          git config user.email "jfracek5050@gmail.com"
+          git rm --cached .github/workflows/pls-operational-qa.yml
+          git add img/thumb_details.jpg
+          candidate=$(git commit-tree "$(git write-tree)" -p ee0719bd4e1555e616d1e3b0fdfc76956d4832d2 -m "Show the PLS Pro load, tracking, document and finance workflows")
+          git push origin "$candidate:refs/heads/portfolio-pls-screens-candidate-ee0719b"
+          echo "$candidate"
