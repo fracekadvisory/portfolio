@@ -75,7 +75,8 @@ jobs:
                 if(zoom<=1)errors.push('zoom failed '+width+' '+i);
                 await dlg.locator('[data-close]').click();
                 if(await dlg.count())errors.push('close failed');
-                if(!await page.locator('.pls-operational .rd-stage .pls-demo').nth(i).isVisible())errors.push('restore failed');
+                await page.waitForFunction(()=>document.querySelectorAll('.pls-operational .rd-stage .pls-demo').length===4, {timeout: 3000});
+                if(!await page.locator('.pls-operational .rd-stage .pls-demo').nth(i).isVisible())errors.push('restore failed '+width+' '+i);
               }
               if(width===1280){
                 await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:process.env.RUNNER_TEMP+'/details-thumb.png'});
@@ -89,6 +90,7 @@ jobs:
             if(errors.length)throw Error(errors.join('\n'));
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+          python3 -m pip install --user pillow
           python3 - <<'PY'
           from PIL import Image
           import os
