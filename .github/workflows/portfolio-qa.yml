@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 0
       - name: Prepare Chromium and Playwright
         run: |
           npm install --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
@@ -39,6 +39,7 @@ jobs:
                   return a;
                 });
                 defects.forEach(d=>errors.push(file+' '+width+' '+d));
+                if(width!==768)await page.screenshot({path:process.env.RUNNER_TEMP+'/'+file+'-'+width+'.png',fullPage:true});
                 if(width===1280&&file!=='404.html') await page.screenshot({path:process.env.RUNNER_TEMP+'/'+file.slice(0,-5)+'.png'});
               }
               console.log(file,errors.length);
@@ -47,7 +48,7 @@ jobs:
             if(errors.length)throw Error(errors.join('\n'));
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-          python3 -m pip install pillow
+          python3 -m pip install --user --break-system-packages pillow
           python3 - <<'PY'
           from PIL import Image
           from pathlib import Path
@@ -56,12 +57,26 @@ jobs:
               im=Image.open(Path(os.environ['RUNNER_TEMP'])/(p.stem[6:]+'.png'))
               assert im.size==(1280,750)
               im.convert('RGB').resize((640,375),Image.Resampling.LANCZOS).save(p,quality=88,optimize=True)
+          from PIL import ImageDraw
+          for w in (390,1280):
+              paths=sorted(Path(os.environ['RUNNER_TEMP']).glob('*.html-'+str(w)+'.png'))
+              for n in range(0,len(paths),9):
+                  s=Image.new('RGB',(1170,1120),'#d2d2d7')
+                  for k,f in enumerate(paths[n:n+9]):
+                      im=Image.open(f)
+                      im.thumbnail((126,1080))
+                      s.paste(im,(k*130,22))
+                      ImageDraw.Draw(s).text((k*130,2),f.name.split('.')[0],fill='black')
+                  s.save(f'review-{w}-{n}.jpg',quality=86)
           PY
       - name: Prepare review candidate without automation files
         run: |
           git config user.name "Jay Fracek"
           git config user.email "jfracek5050@gmail.com"
-          git read-tree 485d4ef7d757127b267be9f38bcf70605c497698
+          git rm --cached .github/workflows/portfolio-qa.yml
           git add img/thumb_*.jpg
           candidate=$(git commit-tree "$(git write-tree)" -p 1fb7e906e5ba7c1604f4429fc2dd62baa1e99469 -m "Lead with product outcomes, simplify navigation and refresh case study previews")
-          git push origin "$candidate:refs/heads/portfolio-candidate-68fc9ea"
+          git add review-*.jpg
+          sheets=$(git commit-tree "$(git write-tree)" -p "$candidate" -m "Review responsive screenshots")
+          git push origin "$sheets:refs/heads/portfolio-layout-7e54058"
+          git push origin "$candidate:refs/heads/portfolio-candidate-7e54058"
