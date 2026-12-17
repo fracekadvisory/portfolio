@@ -362,8 +362,8 @@ main>.now{max-width:1100px;margin:42px auto!important}
 .jf .product-tease:is(:hover,:focus-visible) .go-detail{text-decoration:underline;text-underline-offset:4px}
 .jf .product-tease .thumb{position:relative;height:var(--height);margin-top:28px;pointer-events:none}
 .jf .product-tease.field .dash{border-radius:12px;overflow:hidden;box-shadow:0 18px 48px #0007,0 0 0 1px #ffffff2b}
-.jf .product-tease.local .thumb{margin-inline:-6%;mix-blend-mode:multiply}
-.jf .product-tease.local img{display:block;width:100%;height:auto;position:absolute;left:0;top:-6%}
+.jf .product-tease.local .thumb{margin-inline:-6%}
+.jf .product-tease.local img{display:block;width:100%;height:auto;position:absolute;left:0;top:-6%;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(180deg,transparent,#000 7%);mask-composite:intersect}
 @media(prefers-reduced-motion:no-preference){
  .jf .product-tease .thumb{transition:transform .35s ease}
  .jf .product-tease:hover .thumb{transform:translateY(-4px)}
@@ -375,16 +375,8 @@ main>.now{max-width:1100px;margin:42px auto!important}
  .jf .product-tease h3{font-size:clamp(34px,8vw,47px)}
  .jf .product-tease p{margin:12px 0 14px}
 }
-.dash{position:relative;aspect-ratio:1376/896;background:#0d1015;isolation:isolate;container-type:inline-size}
-.dash>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:top center;background:#0d1015}
-.dash .demo-fallback{display:flex;flex-direction:column;padding:5.2%;color:#fff;font-size:14px;font-size:3.25cqi;line-height:1.3}
-.demo-fallback .sample-header,.demo-fallback .sample-sums{display:flex;justify-content:space-between;align-items:center}
-.demo-fallback .sample-header b{font-size:1.48em;letter-spacing:-.04em}
-.demo-fallback .demo-note{margin:5% 0;background:linear-gradient(120deg,#192939,#224461);border:1px solid #ffffff1c;display:grid;padding:4.5%;gap:.2em;border-radius:10px}
-.demo-fallback .demo-note b{font-weight:600;font-size:1.35em;letter-spacing:-.03em}
-.demo-fallback span{color:#c6e7ff}
-.demo-fallback .sample-sums b{display:block;font-size:1.32em;letter-spacing:-.03em;margin-top:.2em}
-.dash.is-bill img{display:none}
+.dash{position:relative;aspect-ratio:1376/903;background:#0d1015}
+.dash>img{display:block;width:100%;height:auto}
 </style>
 </head><body><a class="jskip" href="#content">Skip to content</a>
 <nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="projects.html">Solo projects</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav><main id="content" tabindex="-1"><div class="jf">
@@ -411,14 +403,7 @@ main>.now{max-width:1100px;margin:42px auto!important}
        <h3>Bonavisa</h3>
        <p>I built a way to follow a job from the first quote to the last payment, even when the work changes on site.</p>
        <span class="go-detail">Follow a sample job <span aria-hidden="true">›</span></span>
-       <div class="thumb" aria-hidden="true"><div class="dash">
-  <div class="demo-fallback" aria-hidden="true">
-    <div class="sample-header"><b>bonavisa</b><span>Sample job</span></div>
-    <div class="demo-note"><b>Deck sealing</b><span>Railing repair deferred</span></div>
-    <div class="sample-sums"><div><span>Approved</span><b>$2,450</b></div><div><span>Invoiced</span><b>$2,150</b></div><div><span>Balance</span><b>$1,220</b></div></div>
-  </div>
-  <img src="https://bonavisa.com/assets/overview.webp" alt="" width="1376" height="896" referrerpolicy="no-referrer" decoding="async" loading="lazy">
-</div></div>
+       <div class="thumb" aria-hidden="true"><div class="dash"><img src="img/bonavisa-overview.webp" alt="" width="1376" height="903" decoding="async" loading="lazy"></div></div>
      </a>
      <a class="product-tease local" href="projects.html#agendascout">
        <span class="label">Local development</span>
@@ -534,16 +519,4 @@ addEventListener("scroll",hide,{passive:true})}}</script><script id="dsnjs">(()=
  local.addEventListener('keydown',e=>{if(e.key==='Escape'){close();toggle.focus()}});
  local.addEventListener('focusout',e=>{if(e.relatedTarget&&!local.contains(e.relatedTarget))close()});
 })();
-</script><script>
-document.querySelectorAll('.dash>img').forEach(image=>{
-  const fallback=()=>{
-    image.parentElement.classList.add('is-bill');
-    const figure=image.closest('figure');
-    if(figure){
-      figure.querySelector('figcaption').textContent='Sample job · Open the owner dashboard';
-    }
-  };
-  image.addEventListener('error',fallback,{once:true});
-  if(image.complete&&!image.naturalWidth) fallback();
-});
 </script></body></html>
