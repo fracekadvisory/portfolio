@@ -1,0 +1,234 @@
+name: Check SaaS build stories
+on:
+  push:
+    branches: [saas-build-stories-a55dba8]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare project preview and validate public product asset
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+      - name: Test desktop and mobile navigation, demos and crosslinks
+        run: |
+          python3 -m http.server 8129 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'), fs=require('node:fs'), assert=require('node:assert/strict');
+          const root='http://127.0.0.1:8129/', out=process.env.RUNNER_TEMP+'/review';
+          fs.mkdirSync(out,{recursive:true});
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            const page=await browser.newPage({reducedMotion:'reduce'});
+            page.setDefaultTimeout(8500);
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            const goto=async file=>{
+              await page.goto(root+file+'.html',{waitUntil:'load',timeout:30000});
+              await page.evaluate(()=>document.fonts.ready);
+            };
+            const checkWidth=async file=>{
+              const [width,view]=await page.evaluate(()=>[document.documentElement.scrollWidth,window.innerWidth]);
+              if(width>view+1) errors.push(file+' overflows '+view+' by '+(width-view));
+            };
+            const image=async(loc,name)=>loc.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:89,animations:'disabled'});
+            const assets=async file=>{
+               const data=await page.evaluate(async()=>{
+                 const imgs=[...document.querySelectorAll('main img')];
+                 imgs.forEach(e=>e.loading='eager');
+                 await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
+                 return imgs.filter(i=>!i.naturalWidth).map(i=>i.src);
+               });
+               if(data.length) errors.push(file+' missing '+JSON.stringify(data));
+            };
+            const desktop=1280;
+            for(const w of [1280,390,768,320,375,820,980,981,1024,1440]){
+              await page.setViewportSize({width:w,height:920});
+              await goto('index');
+              await assets('index');
+              await checkWidth('index');
+              const links=page.locator('.jnl');
+              if(w<=980){
+                await page.locator('.jnb').click();
+                assert(await links.isVisible());
+                await page.keyboard.press('Escape');
+                assert(!(await links.isVisible()));
+              }else assert(await links.isVisible());
+              if([1280,390,768].includes(w)){
+                await image(page.locator('.independent'),'cards'+w);
+                await image(page.locator('.intro'),'intro'+w);
+              }
+              if(w===desktop){
+                await page.screenshot({path:out+'/thumb_index.jpg',quality:89,clip:{x:0,y:0,width:1280,height:632}});
+              }
+              if(w===390||w===1280){
+                await page.locator('.field.product-tease').click();
+                await page.waitForURL('**/bonavisa.html');
+                await page.goBack();
+                await page.locator('.local.product-tease').click();
+                await page.waitForURL('**/agendascout.html');
+              }
+              await goto('projects');
+              await assets('projects');
+              await checkWidth('projects');
+              if(w===desktop){
+                await page.screenshot({path:out+'/project-head.jpg',quality:90,clip:{x:0,y:0,width:1280,height:960}});
+              }
+              if([1280,390,768].includes(w)){
+                await image(page.locator('#bonavisa'),'bona'+w);
+                await image(page.locator('#agendascout'),'scout'+w);
+                await image(page.locator('#method'),'method'+w);
+              }
+              const viewer=page.locator('#dashboard-view');
+              await page.locator('[data-enlarge]').click();
+              assert(await viewer.isVisible());
+              await viewer.locator('[data-zoom]').click();
+              const scrollable=await viewer.locator('.full-image').evaluate(el=>el.scrollWidth>el.clientWidth);
+              assert(scrollable,'enlarged dashboard should pan');
+              if(w===390) await image(viewer,'bona-zoom');
+              await viewer.locator('[data-zoom]').click();
+              if(w===390) await image(viewer,'bona-fit');
+              await page.keyboard.press('Escape');
+              await viewer.waitFor({state:'hidden'});
+              assert(await page.locator('[data-enlarge]').evaluate(e=>document.activeElement===e));
+              await page.locator('[data-enlarge]').click();
+              await viewer.locator('[data-close]').click();
+              assert(!(await viewer.isVisible()));
+              await checkWidth('after viewer');
+              for(const id of ['bonavisa','agendascout','method']){
+                await page.locator('.jump a[href="#'+id+'"]').click();
+                assert(page.url().endsWith('#'+id));
+                assert(await page.locator('#'+id).isVisible());
+              }
+              for(const id of ['bonavisa','agendascout']){
+                const article=page.locator('#'+id),buttons=article.locator('[data-switch] button');
+                assert.equal(await buttons.count(),3);
+                for (const idx of [1,2,0]){
+                  const b=buttons.nth(idx);
+                  await b.click();
+                  const ref=await b.getAttribute('aria-controls');
+                  assert(await page.locator('#'+ref).isVisible());
+                  assert.equal(await article.locator('.result>div:visible').count(),1);
+                  assert.equal(await b.getAttribute('aria-pressed'),'true');
+                  if(id==='bonavisa')assert.equal(await article.locator('.total dd:visible').innerText(),['$1,220','$1,520','On hold'][idx]);
+                  await checkWidth('switched '+id+' '+idx);
+                }
+                await buttons.first().focus();
+                await page.keyboard.press('ArrowLeft');
+                assert.equal(await buttons.last().getAttribute('aria-pressed'),'true');
+                await page.keyboard.press('Home');
+                assert.equal(await buttons.first().getAttribute('aria-pressed'),'true');
+                await article.locator('.decision summary').click();
+                assert(await article.locator('details p').first().isVisible());
+                await article.locator('.experiment summary').click();
+                assert(await article.locator('.pitch').isVisible());
+                await checkWidth('expanded '+id);
+                if(w===1280||w===390)await image(article.locator('.experiment'),'test-'+id+w);
+                await article.locator('.experiment summary').click();
+                await article.locator('.decision summary').click();
+              }
+              for(const slug of ['bonavisa','agendascout']){
+                await goto(slug);
+                await assets(slug);
+                await checkWidth(slug);
+                const pageCase=page.locator('.case');
+                assert.equal(await pageCase.count(),1);
+                assert.equal(await page.locator('h1').count(),1);
+                assert((await page.locator('h1').textContent()).toLowerCase().includes(slug));
+                assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'),'https://fracek.me/'+slug);
+                if([1280,390,768,320].includes(w)){
+                  for(const id of ['mast','path','layers']){
+                    await image(page.locator('.'+id),slug+'-'+id+w);
+                  }
+                  if(w===1280){
+                    await page.evaluate(()=>scrollTo(0,0));
+                    await page.screenshot({path:out+'/thumb_'+slug+'.jpg',quality:89,clip:{x:0,y:0,width:w,height:662}});
+                    await image(page.locator('.build-notes'),slug+'-process'+w);
+                  }
+                }
+                await page.locator('.solid').click();
+                assert(page.url().endsWith('#walkthrough'));
+                const steps=page.locator('.steps button');
+                assert.equal(await steps.count(),5);
+                const verifyStep=async i=>{
+                  assert.equal(await page.locator('.frame-step:visible').count(),1);
+                  assert.equal(await steps.nth(i).getAttribute('aria-pressed'),'true');
+                  assert(await page.locator('#stage-'+(i+1)).isVisible());
+                  assert((await page.locator('.controls [role="status"]').textContent()).startsWith((i+1)+' of 5'));
+                  await checkWidth(slug+' step '+i);
+                };
+                await verifyStep(0);
+                for(const i of [1,2,3,4,0]){
+                  await page.locator('[data-next]').click();
+                  await verifyStep(i);
+                  if(i===4&&slug==='bonavisa')assert.equal(await page.locator('.frame-step:visible dd').last().innerText(),'$0');
+                }
+                await steps.first().focus();
+                await page.keyboard.press('End');
+                await verifyStep(4);
+                await page.locator('[data-previous]').click();
+                await verifyStep(3);
+                await steps.nth(1).click();await verifyStep(1);
+                await page.keyboard.press('Home');await verifyStep(0);
+                for(const d of (await page.locator('.decisions details').all()).slice(1)){
+                  await d.locator('summary').click();
+                  assert(await d.locator('p').first().isVisible());
+                }
+                await checkWidth(slug+' disclosures');
+                if(slug==='bonavisa'){
+                  await page.locator('[data-enlarge]').click();
+                  await page.locator('[data-zoom]').click();
+                  assert(await page.locator('.full-image').evaluate(el=>el.scrollWidth>el.clientWidth));
+                  await page.keyboard.press('Escape');
+                  await page.locator('dialog').waitFor({state:'hidden'});
+                }
+                if(w===390||w===1280){
+                  const other=slug==='bonavisa'?'agendascout':'bonavisa';
+                  await page.locator('.closing a[href="'+other+'.html"]').click();
+                  await page.waitForURL('**/'+other+'.html');
+                }
+              }
+              console.log(w,'homepage, project anchors, billing, records, keyboard and disclosures checked');
+            }
+            for (const width of [390,981,1280]){
+              await page.setViewportSize({width,height:915});
+              for (const file of ['story','strategy','ic','questions','hire','operating','details']){
+                await goto(file);
+                await checkWidth(file);
+                assert.equal(await page.locator('.jnl a[href="projects.html"]').count(),1);
+                if(file==='details')assert.equal(await page.locator('#document-manager').count(),1);
+                if(['strategy','operating','story','hire','questions','ic'].includes(file)){
+                  const link=page.locator('main a[href^="projects.html"],main a[href^="bonavisa.html"],main a[href^="agendascout.html"]').first();
+                  assert(await link.isVisible(),file+' needs visible project link');
+                  if(width===1280){
+                    await link.scrollIntoViewIfNeeded();
+                    await page.screenshot({path:out+'/'+file+'-link.jpg',quality:80});
+                  }
+                }
+              }
+            }
+            const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:375,height:840}});
+            for(const slug of ['bonavisa','agendascout']){
+              await plain.goto(root+slug+'.html');
+              assert.equal(await plain.locator('.frame-step:visible').count(),5);
+              assert.equal(await plain.locator('.steps button:visible').count(),0);
+            }
+            console.log('QA errors:',JSON.stringify(errors));
+            await browser.close();
+            assert.equal(errors.length,0);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-review
+          retention-days: 2
+          path: ${{ runner.temp }}/review/

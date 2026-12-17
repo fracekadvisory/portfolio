@@ -1,0 +1,447 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How I built Bonavisa | Jay Fracek</title><!--meta--><meta name="description" content="How Jay Fracek built a field service SaaS product from scratch, from company roles and dispatch to mobile work records, stock and invoicing."><meta property="og:type" content="website"><meta property="og:title" content="How I built Bonavisa | Jay Fracek"><meta property="og:description" content="How Jay Fracek built a field service SaaS product from scratch, from company roles and dispatch to mobile work records, stock and invoicing."><meta property="og:image" content="https://fracek.me/img/thumb_bonavisa.jpg"><meta property="og:url" content="https://fracek.me/bonavisa"><link rel="canonical" href="https://fracek.me/bonavisa"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1d1d1f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='28' font-weight='700' fill='%23fff' text-anchor='middle'%3EJF%3C/text%3E%3C/svg%3E"><!--/meta-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Independent projects */
+:root{--ink:#1d1d1f;--muted:#5c5c62;--blue:#06c;--rule:#dadade;--display:"Inter Tight",Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{text-decoration:none;color:var(--blue);font-weight:500}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #0071e3;outline-offset:5px;border-radius:5px}
+[hidden]{display:none!important}
+.solo{--pad:clamp(28px,4.25vw,52px);--gutter:clamp(48px,7vw,96px);--sides:clamp(22px,4vw,48px);outline:none}
+.solo :is(h1,h2,h3,h4,h5,p,figure,dl,dd){margin:0}
+.solo :is(h1,h2,h3,h4,h5){font-family:var(--display);letter-spacing:-.045em;line-height:1.055;text-wrap:balance}
+.solo h1{font-size:clamp(46px,6.1vw,80px);letter-spacing:-.052em}
+.solo h2{font-size:clamp(48px,5.5vw,72px)}
+.solo h3{font-size:clamp(32px,3.3vw,43px)}
+.solo h4{font-size:26px;letter-spacing:-.03em}
+.solo p{font-size:clamp(17px,1.36vw,19px);line-height:1.55;color:var(--muted);letter-spacing:-.014em;text-wrap:pretty}
+.solo .eyebrow{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.4;margin-bottom:18px}
+.solo .frame{width:min(1100px,100% - 2 * var(--sides));margin-inline:auto}
+.solo .lead{padding-block:clamp(50px,5.6vw,76px) clamp(28px,3.5vw,46px)}
+.solo .standfirst{max-width:850px;font-size:clamp(19px,1.7vw,23px);line-height:1.46;letter-spacing:-.021em;margin-top:20px}
+.solo .jump,.solo .out,.solo .ending{display:flex;align-items:center;gap:6px 26px;flex-wrap:wrap}
+.solo .jump{margin-top:20px}
+.solo :is(.jump,.out,.ending) a,.solo .source{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.solo .jump a span{font-size:18px}
+.solo [id]{scroll-margin-top:22px}
+.view-open{overflow:hidden}
+#dashboard-view{max-width:none;max-height:none;background:#0d1015;border:none;padding:0;border-radius:18px;width:min(96vw,1400px);margin:auto;color:#fff;box-shadow:0 20px 80px #0005}
+#dashboard-view::backdrop{background:#000b}
+.view-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#152434;padding:12px 20px;font-size:15px}
+.view-head h2{font-size:20px;letter-spacing:-.02em;margin-right:auto}
+.view-head .tools{display:flex;gap:10px;align-items:center}
+.view-head button,.view-head a{padding:10px 14px;font-size:14px;min-height:44px;display:inline-flex;align-items:center;color:#cbeaff;border:none;border-radius:10px;font-weight:600}
+.view-head button{background:#28425a}
+.view-head button:hover{background:#395c79}
+.view-head button:focus-visible,.view-head a:focus-visible,.full-image:focus-visible{outline:3px solid #a8ddff;outline-offset:-3px}
+.full-image{overflow:auto;max-height:calc(95dvh - 72px);overscroll-behavior:contain}
+.full-image img{width:100%;height:auto;max-height:calc(95dvh - 72px);object-fit:contain;display:block}
+.full-image.enlarged img{width:max(155%,1250px);max-height:none;max-width:none}
+@media(max-width:680px){
+ .view-head{display:block;padding:10px 12px}
+ .view-head h2{font-size:17px;margin:3px 0 10px}
+ .view-head .tools{justify-content:space-between;gap:6px}
+ .view-head button,.view-head a{font-size:13px;padding:8px}
+ .full-image,.full-image img{max-height:calc(96dvh - 108px)}
+ .full-image.enlarged{height:calc(96dvh - 108px)}
+}
+
+.case{--edge:clamp(24px,4.1vw,52px);--space:clamp(45px,6vw,82px);--quiet:#545459;color:var(--ink)}
+.case.bona{--accent:#185886;--wash:#f0f5fa;--line:#cfdde8;--spot:#1c527b;--dark:#101f30;--tint:#baddff;--detail:#dbe8f7}
+.case.scout{--accent:#943907;--wash:#faf5ea;--line:#e1d5c1;--spot:#9e400e;--dark:#36251b;--tint:#ffd4a8;--detail:#f3e7d8}
+.case a{color:var(--accent);font-weight:550}
+.case .trail,.case .actions,.case .sources,.case .closing{display:flex;align-items:center;flex-wrap:wrap;gap:6px 24px}
+.case .trail,.case .closing{justify-content:space-between}
+.case .trail{padding-block:13px;min-height:72px;font-size:15px}
+.trail a,.case .actions a,.case .closing a,.sources a,.case .finish .more,.case .build-notes a{min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.trail .type{font-weight:500;color:var(--muted)}
+.case .mast{display:grid;align-items:center;grid-template-columns:49% 51%;background:var(--wash);border-radius:28px;overflow:hidden}
+.case .lead-in{padding:var(--edge);padding-right:7%}
+.case .kicker{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:15px}
+.case h1{font-size:clamp(58px,5.6vw,76px);line-height:1.01}
+.case h2{font-size:clamp(36px,3.6vw,49px);letter-spacing:-.042em;line-height:1.09}
+.case h3{font-size:23px;letter-spacing:-.024em;line-height:1.18}
+.case .lead-in h1+p{font-size:clamp(18px,1.48vw,20px);line-height:1.48;letter-spacing:-.014em;margin-block:21px 23px;max-width:37ch;color:#444449}
+.case .actions{gap:5px 18px;font-size:15px}
+.case a.solid{background:var(--spot);color:white;font-weight:600;border-radius:10px;padding:11px 17px}
+.case a.solid:hover{filter:brightness(1.13);text-decoration:none}
+.case.bona .mast{background:radial-gradient(ellipse at 90% 101%,#285482,#152d46 45%,#101b29 90%);color:#fff}
+.bona .lead-in .kicker,.bona .lead-in a{color:var(--tint)}
+.bona .lead-in h1+p,.bona .owner figcaption{color:var(--detail)}
+.bona .lead-in .solid{background:var(--tint);color:var(--dark)}
+.case .owner{padding:40px 8% 26px 0}
+.owner a{display:block;cursor:zoom-in}
+.owner img{display:block;width:100%;height:auto;border-radius:13px;box-shadow:0 20px 38px -18px #000a,0 0 0 1px #ffffff30}
+.owner figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 16px;font-size:13px;margin-top:16px}
+.owner figcaption span{font-weight:550;color:var(--tint)}
+.owner:has(a:hover) figcaption span{text-decoration:underline}
+.case .paper{padding:30px 10% 30px 3%}
+.paper a{display:block;padding:5%;color:#3e2a1d;background:#fffdf9;border:1px solid #e8dfcd;box-shadow:0 10px 30px -15px #60451742;transform:rotate(1.5deg)}
+.paper a:hover{text-decoration:none}
+.paper a:hover .more{text-decoration:underline}
+.paper img{display:block;width:100%;height:auto}
+.paper .edition{display:flex;justify-content:space-between;align-items:baseline;border-top:3px double #4c3125;padding:8px 0 13px;font-size:13px}
+.paper .edition b{font:700 clamp(24px,2.3vw,33px)/1.2 Georgia,serif;letter-spacing:-.055em}
+.paper .byline{font-size:13px;font-weight:600;letter-spacing:.03em;margin:18px 0 6px;color:var(--accent)}
+.paper .headline{font:600 clamp(22px,2.05vw,29px)/1.12 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
+.paper .more{display:inline-block;margin-top:15px;font-size:14px;font-weight:600;color:var(--accent)}
+.case .split{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:8%;padding:var(--space) var(--edge)}
+.case .split h2{max-width:16ch;text-wrap:pretty}
+.case .split p:not(.kicker),.case .path .caption{font-size:clamp(17px,1.36vw,18px);line-height:1.58;color:var(--quiet);letter-spacing:-.013em}
+.case .prose p+p,.case .split h2+p{margin-top:17px}
+.case .path{padding:var(--edge);background:var(--wash);border-radius:26px}
+.case .path .caption{margin:13px 0 29px;max-width:68ch}
+.case .flow.ready{display:grid;grid-template-columns:24% minmax(0,1fr);gap:5%;align-items:center}
+.steps button{display:flex;align-items:center;gap:14px;color:var(--quiet);border:0;background:transparent;text-align:left;font-weight:520;min-height:60px;position:relative;width:100%;padding:8px 0}
+.steps .num{display:grid;place-items:center;position:relative;color:var(--accent);background:var(--wash);border:1px solid var(--line);border-radius:50%;height:40px;width:40px;flex:none;font-size:15px;font-weight:600;z-index:1}
+.steps button:not(:last-child)::before{content:"";width:1px;height:100%;background:var(--line);position:absolute;top:50%;left:20px}
+.steps button[aria-pressed=true] .num{background:var(--spot);border-color:var(--spot);color:white}
+.steps button[aria-pressed=true]{font-weight:650;color:var(--accent)}
+.steps button:hover .num{border-color:var(--accent)}
+.case .readout{padding:clamp(22px,2.7vw,35px);border:1px solid var(--line);border-radius:18px;background:white;box-shadow:0 6px 20px -18px #1b161272;min-width:0}
+.case .frame-step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6%;align-items:start;padding:12px 0}
+.flow.ready .frame-step{min-height:245px;padding-top:0}
+.flow:not(.ready) .frame-step+.frame-step{border-top:1px solid var(--line);padding-block:26px}
+.case .frame-step h3{font-size:clamp(25px,2.2vw,31px);letter-spacing:-.03em;margin-bottom:12px}
+.case .frame-step p{font-size:16px;line-height:1.55}
+.case .frame-step .actor,.case .sheet h4{font:600 14px/1.3 Inter,-apple-system,sans-serif;letter-spacing:-.01em;color:var(--accent);margin-bottom:13px}
+.case .sheet{font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums}
+.sheet dl div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sheet dt{color:var(--quiet)}
+.sheet dd{font-weight:600;text-align:right}
+.sheet dl div:last-child{border-bottom:1px solid var(--line)}
+.case .sheet p{font-size:14px;font-weight:520;margin-top:13px;letter-spacing:-.008em;line-height:1.4;color:var(--accent)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;border-top:1px solid var(--rule);padding-top:16px}
+.controls [role=status]{font-size:14px;white-space:pre-wrap;color:var(--quiet);font-weight:500}
+.controls button{border:0;background:transparent;padding:0;font-size:15px;font-weight:600;color:var(--accent);min-height:44px}
+.controls button+button{margin-left:20px}
+.controls button[aria-disabled=true]{color:#737379;cursor:default}
+.controls button:not([aria-disabled=true]):hover{text-decoration:underline}
+.case .sources{justify-content:flex-end;margin-top:16px;font-size:15px}
+.decisions{align-self:start;border-top:1px solid var(--rule)}
+.decisions details{border-bottom:1px solid var(--rule)}
+.decisions summary{display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:64px;padding:16px 1px;list-style:none;cursor:pointer;font:600 20px/1.28 var(--display);letter-spacing:-.022em}
+.decisions summary::-webkit-details-marker{display:none}
+.decisions summary:after{content:"+";font:400 24px/1 var(--display);color:var(--accent)}
+.decisions details[open] summary:after{content:"−"}
+.decisions summary:hover,.decisions details[open] summary{color:var(--accent)}
+.case .decisions details p:not(.kicker){font-size:16px;margin:0 18px 16px 0}
+.case .decisions details p:last-child{margin-bottom:25px}
+.case .build-notes{padding:var(--edge);color:white;background:var(--dark);border-radius:26px}
+.case .build-notes :is(.kicker,a){color:var(--tint)}
+.case .build-notes h2{max-width:24ch;text-wrap:pretty}
+.case .columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5%;margin-top:33px}
+.case .columns>div{border-top:1px solid #ffffff40;padding-top:24px}
+.case .columns p{margin-top:11px;font-size:16px;color:var(--detail);line-height:1.56}
+.case .build-notes a{margin-top:22px}
+.case .finish .prose h3{font-size:21px;margin-bottom:10px}
+.case .prose p+h3{margin-top:25px}
+.case .more{margin-top:14px}
+.case .closing{border-top:1px solid var(--rule);padding:30px 0 44px}
+.case #dashboard-view .view-head a{color:#cbeaff}
+.case :is(.bona .lead-in,.owner,.build-notes) a:focus-visible{outline-color:#fff}
+@media(max-width:1100px){
+ .case .flow.ready{grid-template-columns:22% minmax(0,1fr);gap:4%}
+ .case .frame-step{grid-template-columns:1fr 1fr;gap:5%}
+ .steps button{gap:10px}
+ .case .lead-in{padding-right:22px}
+ .case .owner{padding-right:6%}
+ .case .paper{padding:25px 8% 25px 2%}
+ .case .lead-in h1+p{font-size:18px}
+ .case h1{font-size:clamp(44px,5.6vw,59px)}
+ .case .readout{padding:24px}
+ .case .split{gap:6%;padding-inline:2%}
+ .case .columns{gap:4%}
+}
+@media(max-width:950px){
+ .case .mast{grid-template-columns:1fr 1fr}
+ .case .paper{padding:22px 7% 22px 0}
+ .case .actions{gap:3px 15px;font-size:14px}
+ .case .actions a.solid{padding:10px 12px}
+ .case .owner figcaption{font-size:12px}
+ .case .flow.ready{display:block}
+ .case .steps{display:flex;justify-content:space-between;margin-bottom:22px}
+ .steps button{flex-direction:column;gap:6px;padding:0;text-align:center;font-size:14px}
+ .steps button:not(:last-child)::before{left:50%;width:100%;height:1px;top:20px}
+ .case .flow.ready .frame-step{min-height:231px}
+ .case .sheet{font-size:15px}
+ .case .columns{display:block;margin-top:26px}
+ .case .columns>div{padding-top:16px;margin-bottom:22px}
+ .case .columns p{margin-top:8px}
+ .case .build-notes a{margin-top:0}
+}
+@media(max-width:760px){
+ .case .frame{max-width:580px}
+ .case .mast,.case .split{display:block}
+ .case .mast,.case .path,.case .build-notes{border-radius:20px}
+ .case .lead-in{padding:var(--edge) var(--edge) 0}
+ .case .kicker{margin-bottom:12px;font-size:14px}
+ .case h1{font-size:clamp(42px,9.6vw,54px)}
+ .case h2{font-size:clamp(32px,7vw,41px)}
+ .case .lead-in h1+p{max-width:none;margin:15px 0 19px;font-size:17px}
+ .case .trail{padding-block:6px;min-height:58px;font-size:14px}
+ .case .owner{padding:24px var(--edge) 20px}
+ .case .owner figcaption{margin-top:13px}
+ .case .paper{padding:22px var(--edge) 27px}
+ .case .paper .edition{font-size:12px}
+ .case .paper .byline{margin-top:12px}
+ .paper .more{margin-top:10px}
+ .case .paper a{transform:none}
+ .case .split{padding:41px 5px}
+ .case .split h2{max-width:unset}
+ .case .split>div+div{margin-top:21px}
+ .case .flow.ready .frame-step,.case .frame-step{display:block;min-height:0}
+ .case .sheet{margin:20px 0 7px;padding-top:17px;border-top:1px solid var(--line);font-size:14px}
+ .case .sheet h4{margin-bottom:8px}
+ .case .sheet dl div{padding:9px 0}
+ .case .sheet dl div:first-child{border:0;padding-top:2px}
+ .case .frame-step .actor{margin-bottom:8px}
+ .case .frame-step h3{margin-bottom:9px}
+ .case .flow .readout{padding:20px}
+ .case .path .caption{margin-bottom:19px}
+ .case .path{padding:var(--edge) 16px 17px}
+ .case .path>:is(.kicker,h2,.caption){margin-inline:8px}
+ .case .steps{margin-bottom:14px}
+ .case .steps .name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .case .steps button{min-height:44px;justify-content:center}
+ .steps button:not(:last-child)::before{top:22px}
+ .case .steps .num{width:39px;height:39px}
+ .case .controls{padding-top:12px}
+ .case .controls [role=status]{font-size:13px}
+ .case .controls button{font-size:14px}
+ .case .sources{margin-top:9px;justify-content:start;margin-inline:8px;gap:0 18px}
+ .case .decisions summary{font-size:19px}
+ .case .closing{font-size:15px;gap:1px 22px}
+}
+@media(max-width:470px){
+ .case .trail .type{display:none}
+ .case .controls [role=status]{width:100%}
+ .case .controls>div{display:flex;justify-content:space-between;width:100%}
+ .case .flow .readout{padding:18px 17px 9px}
+}
+@media(max-width:380px){
+ .case{--edge:18px}
+ .case .paper .edition span{font-size:11px}
+ .case .paper .edition b{font-size:20px}
+ .case .path{padding-inline:10px}
+ .case h1{font-size:clamp(34px,10.3vw,42px)}
+ .case .actions{gap:0 11px;font-size:13px}
+ .case .actions .solid{padding:8px}
+ .case .sheet{font-size:13px}
+}
+@media print{
+ .case .flow.ready{display:block}
+ .case .steps,.case .controls,.case .trail,.case .actions,.case .closing{display:none}
+ .case .flow.ready .frame-step[hidden],.case .flow.ready .frame-step{display:grid!important;break-inside:avoid;min-height:auto;padding-block:22px}
+ .case .mast,.case .build-notes{background:white!important;color:#111!important}
+ .case .build-notes :is(p,a),.case .lead-in :is(p,a){color:#111!important}
+ .case :is(.paper,.owner){display:none}
+ .case .mast{display:block}
+}
+.jn{position:relative;z-index:60;background:rgba(251,251,253,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+.jn .jni{box-sizing:border-box;max-width:1144px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;gap:2px}
+.jn .jnm{font-family:"Inter Tight",Inter,-apple-system,sans-serif;font-weight:700;font-size:16px;letter-spacing:-.01em;color:#1d1d1f;text-decoration:none;margin-right:auto}
+.jn .jnl{display:flex;align-items:center;gap:2px}
+.jn .jnl a{font-size:12.5px;color:#1d1d1f;opacity:.8;text-decoration:none;padding:6px 9px;border-radius:8px;white-space:nowrap;transition:opacity .2s}
+.jn .jnl a:hover{opacity:1}.jn .jnl a.on{opacity:1;font-weight:600}
+.jn .jnb{display:none;background:none;border:0;padding:8px;margin-right:-8px;cursor:pointer;color:#1d1d1f}
+.jn .jnb svg{display:block;width:18px;height:18px}
+
+.jn .jni{height:56px}
+.jn .jnl{gap:14px}
+.jn .jnl a{font-size:14px;opacity:1}
+.jn .jnl a:hover,.jn .jnl a[aria-current=page]{color:#06c}
+
+.jn .jnm{font-size:19px}
+.jn .jnb{min-width:44px;min-height:44px}
+.jn .jnb svg{margin:auto}
+.jn .jnl{gap:10px}
+.jn .jnl a:last-child{font-weight:600}
+.jskip{position:absolute;left:16px;top:-120px;z-index:80;padding:12px;color:#06c;background:white}
+.jskip:focus{top:12px}
+@media(max-width:980px){.jn .jnl{display:none;position:absolute;left:0;right:0;top:48px;background:#fbfbfd;flex-direction:column;align-items:stretch;padding:8px 22px 22px;border-bottom:1px solid rgba(0,0,0,.08);box-shadow:0 20px 30px -20px rgba(0,0,0,.2)}
+.jn.open .jnl{display:flex}.jn .jnl a{font-size:17px;padding:12px 0;border-bottom:1px solid #e8e8ed;border-radius:0;opacity:1}.jn .jnb{display:block}
+
+.jn .jnl{gap:0;top:56px;max-height:calc(100dvh - 56px);overflow:auto}}
+@media(prefers-reduced-motion:reduce){.jn .jnl a{transition:none}}
+</style>
+</head><body><a class="jskip" href="#content">Skip to content</a>
+<nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="projects.html" class="on" aria-current="location">Solo projects</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav>
+<main id="content" class="solo case bona" tabindex="-1"><div class="frame">
+<nav class="trail" aria-label="Projects"><a href="projects.html#bonavisa"><span aria-hidden="true">‹</span> Solo projects</a><span class="type">Independent build &nbsp; / &nbsp; Web pilot</span></nav>
+<header class="mast">
+  <div class="lead-in">
+    <p class="kicker">Field service SaaS</p>
+    <h1>How I built <br>Bonavisa.</h1>
+    <p>I started with a question about an invoice. I ended up building the software an owner, a dispatcher, a technician and a customer need to agree on what happened at a job.</p>
+    <div class="actions"><a class="solid" href="#walkthrough">Follow a job <span aria-hidden="true">↓</span></a><a href="https://bonavisa.com/demo/">Try the demo <span aria-hidden="true">↗</span></a></div>
+  </div>
+  <figure class="owner">
+    <a href="img/bonavisa-overview.webp" data-enlarge aria-label="Enlarge the Bonavisa owner dashboard" aria-haspopup="dialog" aria-controls="dashboard-view"><img src="img/bonavisa-overview.webp" width="1376" height="903" fetchpriority="high" alt="Owner dashboard showing a schedule request, the day’s visits and cash received."></a>
+    <figcaption>Interactive demo with sample data <span>Enlarge dashboard ⤢</span></figcaption>
+  </figure>
+</header>
+<section class="split opening">
+  <div><p class="kicker">01 &nbsp; / &nbsp; Discovery</p><h2>When is an $80 invoice right for a $120 job?</h2></div>
+  <div class="prose">
+    <p>I studied how field service tools handle changes after a quote is accepted. Then I wrote a test that would force me to make a product decision. A customer negotiates a lower price for three filters. The technician replaces two. Which number should the office trust?</p>
+    <p>I built the first workflow around three separate records. The quote preserves what the customer agreed to. The visit records what the crew did. The invoice uses the approved price and the quantity actually installed.</p>
+  </div>
+</section>
+<section class="path" id="walkthrough" aria-labelledby="path-title">
+  <p class="kicker">02 &nbsp; / &nbsp; Product and engineering</p>
+  <h2 id="path-title">Follow the filter job.</h2>
+  <p class="caption">A scripted walkthrough of my web pilot. The job and payment are simulated.</p>
+  <div class="flow" data-path><div class="steps" role="group" aria-label="Follow the job" hidden><button type="button" aria-controls="stage-1" aria-pressed="false"><span class="num">1</span><span class="name"> Assessment</span></button>
+<button type="button" aria-controls="stage-2" aria-pressed="false"><span class="num">2</span><span class="name"> Quote</span></button>
+<button type="button" aria-controls="stage-3" aria-pressed="false"><span class="num">3</span><span class="name"> Schedule</span></button>
+<button type="button" aria-controls="stage-4" aria-pressed="false"><span class="num">4</span><span class="name"> Visit</span></button>
+<button type="button" aria-controls="stage-5" aria-pressed="false"><span class="num">5</span><span class="name"> Invoice</span></button>
+</div><div class="readout" role="region" aria-label="Walkthrough"><div aria-live="polite" aria-atomic="true">
+<section class="frame-step" id="stage-1"><div><p class="actor">Technician</p><h3>Capture the finding.</h3><p>The technician records a filter replacement and a private access note. I made the office select which finding becomes a priced service. The access note stays with the crew.</p></div><div class="sheet"><h4>Site visit</h4><dl><div><dt>Service</dt><dd>Filter replacement</dd></div><div><dt>Price</dt><dd>Office review</dd></div><div><dt>Access note</dt><dd>Internal only</dd></div></dl><p>The customer sees the selected service.</p></div></section>
+<section class="frame-step" id="stage-2"><div><p class="actor">Customer</p><h3>Keep both versions.</h3><p>A customer negotiates the price down. I kept the first approval attached to the original quote and required a fresh decision on the revision.</p></div><div class="sheet"><h4>Quote history</h4><dl><div><dt>Version 1 · 3 × $45</dt><dd>$135</dd></div><div><dt>Version 2 · 3 × $40</dt><dd>$120</dd></div><div><dt>Accepted total</dt><dd>$120</dd></div></dl><p>The agreed rate is now $40 per filter.</p></div></section>
+<section class="frame-step" id="stage-3"><div><p class="actor">Dispatcher</p><h3>Book the work once.</h3><p>I let the office accept the work before assigning a crew. Dispatch can check availability and choose a time. Replaying the acceptance must leave just one job.</p></div><div class="sheet"><h4>Dispatch record</h4><dl><div><dt>Approved quantity</dt><dd>3 filters</dd></div><div><dt>Quote converted</dt><dd>1 job</dd></div><div><dt>Visit</dt><dd>Scheduled</dd></div></dl><p>The job retains a link to the accepted quote.</p></div></section>
+<section class="frame-step" id="stage-4"><div><p class="actor">Technician</p><h3>Record what changed.</h3><p>Only two filters were installed. I kept the original quantity visible and added a place to explain omitted work. The office can review the difference before issuing the bill.</p></div><div class="sheet"><h4>Completion record</h4><dl><div><dt>Planned</dt><dd>3 filters</dd></div><div><dt>Installed</dt><dd>2 filters</dd></div><div><dt>Difference</dt><dd>1 filter</dd></div></dl><p>The original quote still shows three.</p></div></section>
+<section class="frame-step" id="stage-5"><div><p class="actor">Office</p><h3>Bill the completed work.</h3><p>The invoice uses the accepted $40 rate twice. Issuing it locks the amount. A simulated payment closes the balance and leaves the quote and visit history intact.</p></div><div class="sheet"><h4>Invoice and receipt</h4><dl><div><dt>2 filters × $40</dt><dd>$80</dd></div><div><dt>Payment recorded</dt><dd>$80</dd></div><div><dt>Balance due</dt><dd>$0</dd></div></dl><p>The third filter stays off the invoice.</p></div></section>
+</div>
+    <div class="controls" hidden><span role="status" aria-atomic="true"></span><div><button type="button" data-previous>← Previous</button><button type="button" data-next>Next →</button></div></div></div></div>
+</section>
+<section class="split layers" id="platform">
+  <div><p class="kicker">03 &nbsp; / &nbsp; SaaS architecture</p><h2>One platform for different businesses.</h2><p>Every company needs its own people, prices and rules. I built those differences into the workspace so I could support another trade without rebuilding the application.</p></div>
+  <div class="decisions">
+    <details open>
+      <summary>Company accounts and customer access</summary>
+      <p>I defined six starting roles and enforced access on the server. A new technician can complete an assigned visit with the customer’s name masked. Dispatch sees supply shortages. The owner can inspect the underlying costs.</p>
+      <p>I tested two fictional companies with the same customer and address. Each issued its own portal invitation. Revoking one left the other working. A link to a single quote couldn’t open either company’s full account.</p>
+    </details>
+    <details>
+      <summary>Service catalog and mobile forms</summary>
+      <p>I designed starter workflows for 35 trades. An owner can edit service prices, evidence fields and the parts of a visit report a customer sees. Pool care separates a measurement from a product added. Lawn care records a skipped area and the reason.</p>
+      <p>I tested a pool visit on a mobile layout. The other starter workflows have automated checks and still need field trials. On an open visit I also tested losing the connection, adding a photo and reopening the draft after reconnecting.</p>
+    </details>
+    <details>
+      <summary>Inventory, cash and margin</summary>
+      <p>In one test, the business had five units on hand and two reserved. Selling four would have left a crew short. I made the system reject that sale. Selling one and using two on the visit left two in stock.</p>
+      <p>I kept the cost recorded at withdrawal so a later supplier price change wouldn’t rewrite past margins. An owner can trace a report back to the job, invoice and payment and export the records for a bookkeeper.</p>
+    </details>
+    <details>
+      <summary>Dispatch and AI assistance</summary>
+      <p>I designed the dashboard around a single decision. If a customer wants a later appointment, dispatch can review the original request beside a proposed move and see the rest of the day before saving.</p>
+      <p>Software assistants flag missed follow ups and prepare drafts. A person reviews the recipient, wording and action. The team can still do the work manually when an assistant is paused.</p>
+    </details>
+  </div>
+</section>
+<section class="build-notes" id="process">
+  <p class="kicker">04 &nbsp; / &nbsp; Building solo</p>
+  <h2>How I tested my own assumptions.</h2>
+  <div class="columns">
+    <div><h3>Write the rule</h3><p>In an early build, a technician could turn a note into a charge. I documented the failure in Linear and rewrote the rule. A field request needs office review and customer approval before the price changes.</p></div>
+    <div><h3>Build across screens</h3><p>I used AI coding agents to implement changes and write tests across the web interface and API. I reviewed the job as each participant, including the customer opening the quote in a separate mobile browser.</p></div>
+    <div><h3>Try to break it</h3><p>I replayed an accepted quote, repeated a payment and tried to bill disputed work. The pilot rejected all three. I also checked that a saved schedule change appeared in the calendar, routes and job list.</p></div>
+  </div>
+  <a href="projects.html#invoice-example">Try the $300 change order example <span aria-hidden="true">›</span></a>
+</section>
+<section class="split finish" id="market">
+  <div><p class="kicker">05 &nbsp; / &nbsp; Commercialization</p><h2>Would an owner switch?</h2></div>
+  <div class="prose">
+    <h3>What I opened to the public</h3>
+    <p>I launched the <a href="https://bonavisa.com/">website</a> and a demo where owners can explore a familiar trade. The working pilot uses test companies. I’m keeping live collections and customer messaging separate until I can verify delivery and reconcile real transactions.</p>
+    <h3>How I’d test the price</h3>
+    <p>I’d start with two owners in the same trade. I’d replay ten recent visits with each, compare time to invoice and count billing corrections. Then I’d put a subscription price against the time saved after setup and training. The strongest signal would be an owner bringing the next week’s jobs.</p>
+    <a class="more" href="projects.html#bonavisa-market">See my marketing experiment <span aria-hidden="true">›</span></a>
+  </div>
+</section>
+<footer class="closing"><a href="projects.html">Both SaaS projects <span aria-hidden="true">›</span></a><a href="hire.html#chapter-8">Forward deployed work <span aria-hidden="true">›</span></a><a href="agendascout.html">How I built AgendaScout <span aria-hidden="true">›</span></a></footer></div>
+  <dialog id="dashboard-view" aria-labelledby="view-title">
+    <div class="view-head">
+      <h2 id="view-title">Bonavisa &nbsp; / &nbsp; Sample dashboard</h2>
+      <div class="tools">
+        <a href="https://bonavisa.com/product/overview/">Product tour ↗</a>
+        <button type="button" data-zoom aria-pressed="false" aria-controls="full-dash">Zoom in</button>
+        <button type="button" data-close autofocus>Close</button>
+      </div>
+    </div>
+    <div class="full-image" id="full-dash" tabindex="0" role="region" aria-label="Owner dashboard preview">
+      <img src="img/bonavisa-overview.webp" width="1376" height="903" alt="Bonavisa shows an owner a requested time change beside crew routes, the day’s appointments and a cash comparison. The records are fictional.">
+    </div>
+  </dialog>
+</main>
+<script>
+(()=>{
+const nav=document.querySelector('.jn'), menu=nav.querySelector('.jnb'),links=nav.querySelector('.jnl');
+ const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')};
+ menu.addEventListener('click',()=>{if(nav.classList.contains('open'))close();else{nav.classList.add('open');menu.setAttribute('aria-expanded','true');links.querySelector('a').focus()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();menu.focus()}});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target)||e.target.closest('.jnl a'))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ 
+const preview=document.getElementById('dashboard-view');
+const trigger=document.querySelector('[data-enlarge]');
+if(preview && trigger && typeof preview.showModal==='function'){
+  const view=preview.querySelector('.full-image');
+  const zoom=preview.querySelector('[data-zoom]');
+  const setZoom=enlarged=>{
+    zoom.setAttribute('aria-pressed',String(enlarged));
+    zoom.textContent=enlarged?'Fit to screen':'Zoom in';
+    view.classList.toggle('enlarged',enlarged);
+    view.scrollTo(0,0);
+  };
+  trigger.addEventListener('click',e=>{
+    if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button!==0)return;
+    e.preventDefault();
+    preview.showModal();
+    document.body.classList.add('view-open');
+    setZoom(false);
+  });
+  zoom.addEventListener('click',()=>setZoom(!view.classList.contains('enlarged')));
+  preview.querySelector('[data-close]').addEventListener('click',()=>preview.close());
+  preview.addEventListener('click',e=>{if(e.target===preview)preview.close()});
+  preview.addEventListener('close',()=>{
+    document.body.classList.remove('view-open');
+    trigger.focus({preventScroll:true});
+  });
+}
+for(const path of document.querySelectorAll('[data-path]')){
+  const group=path.querySelector('.steps');
+  const controls=Array.from(group.querySelectorAll('button'));
+  const frames=Array.from(path.querySelectorAll('.frame-step'));
+  const previous=path.querySelector('[data-previous]');
+  const next=path.querySelector('[data-next]');
+  const state=path.querySelector('[role=status]');
+  let current=0;
+  function show(index,announce){
+    current=index;
+    for(let j=0;j<frames.length;j++){
+      frames[j].hidden=j!==index;
+      controls[j].setAttribute('aria-pressed',String(j===index));
+    }
+    state.textContent=(index+1)+' of '+frames.length+'   /   '+controls[index].querySelector('.name').textContent;
+    next.textContent=index===frames.length-1?'Start over ↺':'Next →';
+    previous.setAttribute('aria-disabled',String(index===0));
+    if(announce) path.querySelector('.readout').setAttribute('aria-label',frames[index].querySelector('h3').textContent);
+  }
+  controls.forEach((btn,i)=>{
+    btn.addEventListener('click',()=>show(i,true));
+    btn.addEventListener('keydown',e=>{
+      const m=controls.length;
+      const which={ArrowLeft:(i+m-1)%m,ArrowRight:(i+1)%m,ArrowUp:(i+m-1)%m,ArrowDown:(i+1)%m,Home:0,End:m-1}[e.key];
+      if(!Number.isInteger(which)) return;
+      e.preventDefault();
+      controls[which].focus();
+      show(which,true);
+    });
+  });
+  previous.addEventListener('click',()=>{if(current>0)show(current-1,true)});
+  next.addEventListener('click',()=>show((current+1)%frames.length,true));
+  show(0,false);
+  group.hidden=false;
+  path.querySelector('.controls').hidden=false;
+  path.classList.add('ready');
+}
+
+})();
+</script>
+</body></html>
