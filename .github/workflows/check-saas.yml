@@ -155,6 +155,10 @@ jobs:
                 }
                 await page.locator('.solid').click();
                 assert(page.url().endsWith('#walkthrough'));
+                await page.locator('.sequence summary').click();
+                assert(await page.locator('.sequence li').first().isVisible());
+                await checkWidth(slug+' sequence');
+                await page.locator('.sequence summary').click();
                 const steps=page.locator('.steps button');
                 assert.equal(await steps.count(),5);
                 const verifyStep=async i=>{
