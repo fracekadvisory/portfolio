@@ -1,0 +1,153 @@
+name: Check independent projects
+on:
+  push:
+    branches: [portfolio-solo-review-6a2c443]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare project preview and validate public product asset
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          if grep -q 'https://bonavisa.com/assets/overview.webp' projects.html; then
+            curl --fail --silent --show-error --max-time 20 --retry 1 --proto '=https' 'https://bonavisa.com/assets/overview.webp' -o "$RUNNER_TEMP/review/bonavisa-overview.webp"
+            file "$RUNNER_TEMP/review/bonavisa-overview.webp" | grep -i 'Web/P'
+            cp "$RUNNER_TEMP/review/bonavisa-overview.webp" img/bonavisa-overview.webp
+            sed -i 's@https://bonavisa.com/assets/overview.webp@img/bonavisa-overview.webp@g' index.html projects.html
+          fi
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+      - name: Test desktop and mobile navigation, demos and crosslinks
+        run: |
+          python3 -m http.server 8129 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'), fs=require('node:fs'), assert=require('node:assert/strict');
+          const root='http://127.0.0.1:8129/', out=process.env.RUNNER_TEMP+'/review';
+          fs.mkdirSync(out,{recursive:true});
+          (async()=>{
+            const browser=await chromium.launch({channel:'chrome'});
+            const page=await browser.newPage({reducedMotion:'reduce'});
+            page.setDefaultTimeout(8500);
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            const goto=async file=>{
+              await page.goto(root+file+'.html',{waitUntil:'load',timeout:30000});
+              await page.evaluate(()=>document.fonts.ready);
+            };
+            const checkWidth=async file=>{
+              const [width,view]=await page.evaluate(()=>[document.documentElement.scrollWidth,window.innerWidth]);
+              if(width>view+1) errors.push(file+' overflows '+view+' by '+(width-view));
+            };
+            const image=async(loc,name)=>loc.screenshot({path:out+'/'+name+'.jpg',type:'jpeg',quality:89,animations:'disabled'});
+            const assets=async file=>{
+               const data=await page.evaluate(async()=>{
+                 const imgs=[...document.querySelectorAll('main img')];
+                 imgs.forEach(e=>e.loading='eager');
+                 await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
+                 return imgs.filter(i=>!i.naturalWidth).map(i=>i.src);
+               });
+               if(data.length) errors.push(file+' missing '+JSON.stringify(data));
+            };
+            const desktop=1280;
+            for(const w of [1280,390,768,320,375,820,980,981,1024,1440]){
+              await page.setViewportSize({width:w,height:920});
+              await goto('index');
+              await assets('index');
+              await checkWidth('index');
+              const links=page.locator('.jnl');
+              if(w<=980){
+                await page.locator('.jnb').click();
+                assert(await links.isVisible());
+                await page.keyboard.press('Escape');
+                assert(!(await links.isVisible()));
+              }else assert(await links.isVisible());
+              if([1280,390,768].includes(w)){
+                await image(page.locator('.independent'),'cards'+w);
+                await image(page.locator('.intro'),'intro'+w);
+              }
+              if(w===desktop){
+                await page.screenshot({path:out+'/thumb_index.jpg',quality:89,clip:{x:0,y:0,width:1280,height:750}});
+              }
+              if(w===390||w===1280){
+                await page.locator('.field.product-tease').click();
+                await page.waitForURL('**/projects.html#bonavisa');
+                await page.goBack();
+                await page.locator('.local.product-tease').click();
+                await page.waitForURL('**/projects.html#agendascout');
+              }
+              await goto('projects');
+              await assets('projects');
+              await checkWidth('projects');
+              if(w===desktop){
+                await page.screenshot({path:out+'/thumb_projects.jpg',quality:90,clip:{x:0,y:0,width:1280,height:864}});
+              }
+              if([1280,390,768].includes(w)){
+                await image(page.locator('#bonavisa'),'bona'+w);
+                await image(page.locator('#agendascout'),'scout'+w);
+                await image(page.locator('#method'),'method'+w);
+              }
+              for(const id of ['bonavisa','agendascout','method']){
+                await page.locator('.jump a[href="#'+id+'"]').click();
+                assert(page.url().endsWith('#'+id));
+                assert(await page.locator('#'+id).isVisible());
+              }
+              for(const id of ['bonavisa','agendascout']){
+                const article=page.locator('#'+id),buttons=article.locator('[data-switch] button');
+                assert.equal(await buttons.count(),3);
+                for (const idx of [1,2,0]){
+                  const b=buttons.nth(idx);
+                  await b.click();
+                  const ref=await b.getAttribute('aria-controls');
+                  assert(await page.locator('#'+ref).isVisible());
+                  assert.equal(await article.locator('.result>div:visible').count(),1);
+                  assert.equal(await b.getAttribute('aria-pressed'),'true');
+                  if(id==='bonavisa')assert.equal(await article.locator('.total dd:visible').innerText(),['$1,220','$1,520','On hold'][idx]);
+                  await checkWidth('switched '+id+' '+idx);
+                }
+                await buttons.first().focus();
+                await page.keyboard.press('ArrowLeft');
+                assert.equal(await buttons.last().getAttribute('aria-pressed'),'true');
+                await page.keyboard.press('Home');
+                assert.equal(await buttons.first().getAttribute('aria-pressed'),'true');
+                await article.locator('summary').click();
+                assert(await article.locator('details p').first().isVisible());
+                await checkWidth('expanded '+id);
+                await article.locator('summary').click();
+              }
+              console.log(w,'homepage, project anchors, billing, records, keyboard and disclosures checked');
+            }
+            for (const width of [390,981,1280]){
+              await page.setViewportSize({width,height:915});
+              for (const file of ['story','strategy','ic','questions','hire','operating','details']){
+                await goto(file);
+                await checkWidth(file);
+                assert.equal(await page.locator('.jnl a[href="projects.html"]').count(),1);
+                if(file==='details')assert.equal(await page.locator('#document-manager').count(),1);
+                if(['strategy','operating','story','hire','questions','ic'].includes(file)){
+                  const link=page.locator('main a[href^="projects.html"]').first();
+                  assert(await link.isVisible(),file+' needs visible project link');
+                  if(width===1280){
+                    await link.scrollIntoViewIfNeeded();
+                    await page.screenshot({path:out+'/'+file+'-link.jpg',quality:80});
+                  }
+                }
+              }
+            }
+            console.log('QA errors:',JSON.stringify(errors));
+            await browser.close();
+            assert.equal(errors.length,0);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-review
+          retention-days: 2
+          path: ${{ runner.temp }}/review/

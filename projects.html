@@ -1,0 +1,381 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Independent projects | Bonavisa and AgendaScout by Jay Fracek</title><!--meta--><meta name="description" content="How Jay Fracek builds and runs two products solo, from field service billing and public records to engineering, operations, pricing and growth."><meta property="og:type" content="website"><meta property="og:title" content="Independent projects | Bonavisa and AgendaScout by Jay Fracek"><meta property="og:description" content="How Jay Fracek builds and runs two products solo, from field service billing and public records to engineering, operations, pricing and growth."><meta property="og:image" content="https://fracek.me/img/thumb_projects.jpg"><meta property="og:url" content="https://fracek.me/projects"><link rel="canonical" href="https://fracek.me/projects"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1d1d1f"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1d1f'/%3E%3Ctext x='32' y='42' font-family='Helvetica,Arial,sans-serif' font-size='28' font-weight='700' fill='%23fff' text-anchor='middle'%3EJF%3C/text%3E%3C/svg%3E"><!--/meta-->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Independent projects */
+:root{--ink:#1d1d1f;--muted:#5c5c62;--blue:#06c;--rule:#dadade;--display:"Inter Tight",Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{text-decoration:none;color:var(--blue);font-weight:500}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #0071e3;outline-offset:5px;border-radius:5px}
+[hidden]{display:none!important}
+.solo{--pad:clamp(28px,4.25vw,52px);--gutter:clamp(48px,7vw,96px);--sides:clamp(22px,4vw,48px);outline:none}
+.solo :is(h1,h2,h3,h4,h5,p,figure,dl,dd){margin:0}
+.solo :is(h1,h2,h3,h4,h5){font-family:var(--display);letter-spacing:-.045em;line-height:1.055;text-wrap:balance}
+.solo h1{font-size:clamp(46px,6.1vw,80px);letter-spacing:-.052em}
+.solo h2{font-size:clamp(48px,5.5vw,72px)}
+.solo h3{font-size:clamp(32px,3.3vw,43px)}
+.solo h4{font-size:26px;letter-spacing:-.03em}
+.solo p{font-size:clamp(17px,1.36vw,19px);line-height:1.55;color:var(--muted);letter-spacing:-.014em;text-wrap:pretty}
+.solo .eyebrow{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.4;margin-bottom:18px}
+.solo .frame{width:min(1100px,100% - 2 * var(--sides));margin-inline:auto}
+.solo .lead{padding-block:clamp(50px,5.6vw,76px) clamp(28px,3.5vw,46px)}
+.solo .standfirst{max-width:850px;font-size:clamp(19px,1.7vw,23px);line-height:1.46;letter-spacing:-.021em;margin-top:20px}
+.solo .jump,.solo .out,.solo .ending{display:flex;align-items:center;gap:6px 26px;flex-wrap:wrap}
+.solo .jump{margin-top:20px}
+.solo :is(.jump,.out,.ending) a,.solo .source{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.solo .jump a span{font-size:18px}
+.solo [id]{scroll-margin-top:22px}
+.solo .bona{--accent:#14568a;--wash:#f2f6fb;--faint:#d8e1ec;--surface:#101923;--title:#fff;--text:#ced9e6;--link:#acdfff;--back:#101923}
+.solo .scout{--accent:#9b3b11;--wash:#faf6ef;--faint:#e9ddcf;--surface:#faf4e7;--title:#322217;--text:#664831;--link:#903609;--back:#fff}
+.showcase{display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;position:relative;border-radius:28px;overflow:hidden;isolation:isolate;background:var(--surface);color:var(--title)}
+.bona .showcase{background:radial-gradient(ellipse at 84% 85%,#2d577b 0,#162b42 36%,#101923 80%)}
+.showcase .cut{padding:var(--pad) 8px var(--pad) var(--pad);position:relative;z-index:2}
+.showcase .cut .eyebrow{color:var(--link);margin-bottom:17px}
+.showcase .cut h2+p{color:var(--text);margin-block:16px 26px;max-width:22em;font-size:clamp(18px,1.6vw,22px);line-height:1.42}
+.showcase a{color:var(--link)}
+.showcase a:focus-visible,.method a:focus-visible{outline-color:currentColor}
+.showcase a.visit{background:var(--link);color:var(--back);padding:11px 17px;border-radius:11px;font-weight:600}
+.showcase a.visit:hover{filter:brightness(1.06);text-decoration:none}
+.showcase a.visit:focus-visible{outline-color:var(--link)}
+.showcase .out{gap:4px 20px;font-size:15px}
+.b-product{padding:34px 34px 25px 16px;min-width:0}
+.b-product a{display:block;overflow:hidden;border-radius:14px;box-shadow:0 16px 48px -14px #0009,0 0 0 1px #ffffff26;text-decoration:none}
+.b-product figcaption{font-size:12px;line-height:1.4;margin-top:15px;text-align:center;color:#cfdeed;font-weight:500}
+.solo .town{display:block;max-height:435px;overflow:hidden}
+.town img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.solo .town:focus-visible{outline-offset:-7px}
+.study{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(34px,6vw,96px);padding:clamp(40px,5vw,64px) var(--pad)}
+.study .eyebrow,.market .eyebrow{color:var(--accent)}
+.decision>p:not(:first-child){margin-top:18px}
+.decision details{margin-top:16px}
+.decision summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:44px;color:var(--accent);font-weight:600;font-size:16px}
+.decision summary::-webkit-details-marker{display:none}
+.decision summary:before{content:'+';font-size:21px;font-weight:400}
+.decision details[open] summary:before{content:'−'}
+.decision details p{padding:0 0 0 22px;font-size:16px;line-height:1.55;margin:12px 0;border-left:2px solid var(--faint)}
+.specimen{background:var(--wash);padding:clamp(23px,2.5vw,32px);border-radius:20px;font-size:16px}
+.spec-top,.result dl>div{display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+.spec-top{color:var(--accent);font-size:14px;font-weight:600;margin-bottom:17px;line-height:1.25;align-items:center}
+.spec-top>span+span{text-align:right}
+.specimen h4{margin:0 0 20px}
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--faint);padding:4px;border-radius:12px;margin-bottom:20px}
+.choose button{display:flex;justify-content:center;align-items:center;background:none;border:0;border-radius:9px;font-size:14px;font-weight:600;min-height:44px;padding:5px;letter-spacing:-.015em}
+.choose button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #0002}
+.choose button[aria-pressed=false]:hover{background:#ffffff70}
+.choose button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;position:relative}
+.result{font-variant-numeric:tabular-nums}
+.result dl>div{padding:5px 0}
+.result dd{font-weight:550}
+.result .subtotal{border-top:1px solid var(--faint);margin-top:6px;padding-top:12px}
+.result .total{border-top:1px solid var(--faint);margin-top:12px;padding:12px 0;color:var(--accent);font-weight:600}
+.result .total dd{font:700 32px/1 var(--display);letter-spacing:-.04em}
+.bona .result p{font-size:14px;line-height:1.45}
+.scout .result{min-height:230px}
+.scout .result span{display:block;font-size:14px;color:var(--accent);font-weight:600}
+.scout .result h5{font:600 clamp(24px,2.1vw,29px)/1.15 Georgia,serif;letter-spacing:-.025em;margin:12px 0}
+.scout .result p{color:#514135;font-size:17px;line-height:1.55}
+.specimen .source{border-top:1px solid var(--faint);width:100%;font-size:15px;padding:15px 0 0;margin-top:18px;color:var(--accent);font-weight:600}
+.market{border-top:1px solid var(--rule);padding:40px 0 0;margin:0 var(--pad) var(--gutter);display:grid;grid-template-columns:.95fr 1fr 1.05fr;gap:4.8%}
+.market h3{font-size:clamp(28px,2.6vw,36px)}
+.market h4{font-size:21px;margin-bottom:12px}
+.market div:not(:first-child) p{font-size:16px;line-height:1.57}
+.method{background:#1d1d1f;color:white}
+.method .run{display:grid;grid-template-columns:1fr 1fr;gap:9%;padding-block:var(--gutter)}
+.method .eyebrow,.method a{color:#9bcfff}
+.method h2{font-size:clamp(38px,4.3vw,59px)}
+.method h2+p{margin:24px 0}
+.method h3{font-size:clamp(24px,2.1vw,29px);margin-bottom:10px;letter-spacing:-.025em}
+.method p{color:#d3d3da}
+.practice p{font-size:16px;line-height:1.6}
+.practice section{padding-bottom:23px}
+.practice section+section{padding-top:23px;border-top:1px solid #ffffff35}
+.solo .ending{padding:36px 0;justify-content:space-between}
+@media(max-width:980px){
+ .solo{--pad:28px}
+ .showcase{grid-template-columns:48% minmax(0,1fr)}
+ .showcase .cut{padding-right:0}
+ .showcase .out{gap:2px 13px;font-size:14px}
+ .showcase .out .visit{padding-inline:12px}
+ .showcase .b-product{padding:24px}
+ .showcase h2{font-size:clamp(40px,5.45vw,54px)}
+ .study{gap:25px;padding-inline:0;grid-template-columns:1fr 1.08fr}
+ .market{margin-inline:0;gap:25px;grid-template-columns:1fr 1fr}
+ .market>div:first-child{grid-column:1/-1}
+ .market .eyebrow{margin-bottom:10px}
+ .method .run{gap:6%}
+}
+@media(max-width:760px){
+ .solo{--pad:clamp(22px,6vw,36px);--gutter:58px}
+ .solo .frame{max-width:580px}
+ .solo h1{font-size:clamp(43px,9.5vw,59px)}
+ .solo .eyebrow{font-size:14px;margin-bottom:13px}
+ .solo .standfirst{font-size:18px;margin-top:16px}
+ .solo .jump{column-gap:18px;row-gap:0;font-size:15px;margin-top:14px}
+ .solo .jump a{gap:4px}
+ .solo .lead{padding-block:44px 25px}
+ .showcase,.study,.market,.method .run{display:block}
+ .showcase{border-radius:21px}
+ .showcase .cut{padding:var(--pad) var(--pad) 0}
+ .showcase h2{font-size:clamp(37px,9vw,53px)}
+ .showcase .cut h2+p{margin-block:12px 18px;font-size:17px}
+ .showcase .b-product{padding:24px var(--pad) 18px}
+ .b-product a{border-radius:9px}
+ .b-product figcaption{margin-top:11px}
+ .solo .town{max-width:90%;margin:0 auto;max-height:unset}
+ .study{padding:34px 0}
+ .decision details{margin-top:10px}
+ .specimen{margin-top:24px;padding:clamp(18px,5.1vw,28px)}
+ .spec-top{font-size:13px}
+ .specimen h4{font-size:23px;margin-bottom:16px}
+ .scout .result{min-height:0}
+ .market{padding:28px 0 0}
+ .market>div+div{margin-top:22px}
+ .market h4{font-size:19px;margin-bottom:6px}
+ .practice{margin-top:42px}
+ .solo .ending{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;padding:24px 0}
+ .ending a:nth-child(even){justify-self:end;text-align:right}
+}
+@media(max-width:420px){
+ .solo{--sides:18px}
+ .solo .jump{column-gap:13px;font-size:14px}
+ .solo .jump a span{display:none}
+ .showcase .out{gap:0 14px}
+ .choose button{padding:3px;font-size:13px}
+ .result dl{font-size:15px}
+ .spec-top{font-size:12px}
+ .specimen h4{font-size:21px}
+}
+@media(max-width:360px){
+ .solo{--sides:15px}
+ .solo .jump{font-size:13px;column-gap:10px}
+ .showcase .out{font-size:13px;gap:0 10px}
+ .choose button{font-size:12px;letter-spacing:-.025em}
+ .specimen{padding:15px}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{.jn,.jump,.choose,.ending{display:none!important}.solo .frame{width:100%}.solo .showcase,.method{background:white;color:black}.solo .showcase .cut p,.solo .method p,.solo .out a,.solo .showcase .cut .eyebrow,.method a{color:#222}.solo .study,.solo .market,.solo .showcase{break-inside:avoid}}
+.dash{position:relative;aspect-ratio:1376/896;background:#0d1015;isolation:isolate;container-type:inline-size}
+.dash>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:top center;background:#0d1015}
+.dash .demo-fallback{display:flex;flex-direction:column;padding:5.2%;color:#fff;font-size:14px;font-size:3.25cqi;line-height:1.3}
+.demo-fallback .sample-header,.demo-fallback .sample-sums{display:flex;justify-content:space-between;align-items:center}
+.demo-fallback .sample-header b{font-size:1.48em;letter-spacing:-.04em}
+.demo-fallback .demo-note{margin:5% 0;background:linear-gradient(120deg,#192939,#224461);border:1px solid #ffffff1c;display:grid;padding:4.5%;gap:.2em;border-radius:10px}
+.demo-fallback .demo-note b{font-weight:600;font-size:1.35em;letter-spacing:-.03em}
+.demo-fallback span{color:#c6e7ff}
+.demo-fallback .sample-sums b{display:block;font-size:1.32em;letter-spacing:-.03em;margin-top:.2em}
+.dash.is-bill img{display:none}
+.jn{position:relative;z-index:60;background:rgba(251,251,253,.86);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+.jn .jni{box-sizing:border-box;max-width:1144px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;gap:2px}
+.jn .jnm{font-family:"Inter Tight",Inter,-apple-system,sans-serif;font-weight:700;font-size:16px;letter-spacing:-.01em;color:#1d1d1f;text-decoration:none;margin-right:auto}
+.jn .jnl{display:flex;align-items:center;gap:2px}
+.jn .jnl a{font-size:12.5px;color:#1d1d1f;opacity:.8;text-decoration:none;padding:6px 9px;border-radius:8px;white-space:nowrap;transition:opacity .2s}
+.jn .jnl a:hover{opacity:1}.jn .jnl a.on{opacity:1;font-weight:600}
+.jn .jnb{display:none;background:none;border:0;padding:8px;margin-right:-8px;cursor:pointer;color:#1d1d1f}
+.jn .jnb svg{display:block;width:18px;height:18px}
+
+.jn .jni{height:56px}
+.jn .jnl{gap:14px}
+.jn .jnl a{font-size:14px;opacity:1}
+.jn .jnl a:hover,.jn .jnl a[aria-current=page]{color:#06c}
+
+.jn .jnm{font-size:19px}
+.jn .jnb{min-width:44px;min-height:44px}
+.jn .jnb svg{margin:auto}
+.jn .jnl{gap:10px}
+.jn .jnl a:last-child{font-weight:600}
+.jskip{position:absolute;left:16px;top:-120px;z-index:80;padding:12px;color:#06c;background:white}
+.jskip:focus{top:12px}
+@media(max-width:980px){.jn .jnl{display:none;position:absolute;left:0;right:0;top:48px;background:#fbfbfd;flex-direction:column;align-items:stretch;padding:8px 22px 22px;border-bottom:1px solid rgba(0,0,0,.08);box-shadow:0 20px 30px -20px rgba(0,0,0,.2)}
+.jn.open .jnl{display:flex}.jn .jnl a{font-size:17px;padding:12px 0;border-bottom:1px solid #e8e8ed;border-radius:0;opacity:1}.jn .jnb{display:block}
+
+.jn .jnl{gap:0;top:56px;max-height:calc(100dvh - 56px);overflow:auto}}
+@media(prefers-reduced-motion:reduce){.jn .jnl a{transition:none}}
+</style>
+</head><body><a class="jskip" href="#content">Skip to content</a>
+<nav class="jn" aria-label="Site"><div class="jni"><a class="jnm" href="index.html">Jay Fracek</a><div class="jnl" id="site-links"><a href="index.html#work">Work</a><a href="projects.html" class="on" aria-current="page">Solo projects</a><a href="strategy.html">Strategy</a><a href="leadership.html">Leadership</a><a href="ic.html">Principal work</a><a href="skills.html">AI skills</a><a href="story.html">About</a><a href="index.html#contact">Contact</a></div><button class="jnb" aria-controls="site-links" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 18 18"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></div></nav>
+<main id="content" tabindex="-1" class="solo">
+  <header class="lead frame">
+    <p class="eyebrow">Jay Fracek &nbsp; / &nbsp; Independent projects</p>
+    <h1>What I build on my own.</h1>
+    <p class="standfirst">I run Bonavisa and AgendaScout myself. I choose the market, design the product, build the software with AI agents and run operations. I also have to give someone a reason to buy it.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#bonavisa">Bonavisa <span aria-hidden="true">↓</span></a>
+      <a href="#agendascout">AgendaScout <span aria-hidden="true">↓</span></a>
+      <a href="#method">How I work <span aria-hidden="true">↓</span></a>
+    </nav>
+  </header>
+
+  <article id="bonavisa" class="frame venture bona" aria-labelledby="b-title">
+    <header class="showcase">
+      <div class="cut">
+        <p class="eyebrow">Field service software &nbsp; / &nbsp; Early access</p>
+        <h2 id="b-title">Bonavisa</h2>
+        <p>I built Bonavisa so the office can see what a customer approved, what the crew finished and what to bill.</p>
+        <div class="out"><a class="visit" href="https://bonavisa.com/demo/">Try the demo <span aria-hidden="true">↗</span></a><a href="https://bonavisa.com/">Visit Bonavisa <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <figure class="b-product">
+        <a href="https://bonavisa.com/product/overview/" aria-label="Explore Bonavisa’s owner dashboard with sample records">
+          <div class="dash">
+  <div class="demo-fallback" aria-hidden="true">
+    <div class="sample-header"><b>bonavisa</b><span>Sample job</span></div>
+    <div class="demo-note"><b>Deck sealing</b><span>Railing repair deferred</span></div>
+    <div class="sample-sums"><div><span>Approved</span><b>$2,450</b></div><div><span>Invoiced</span><b>$2,150</b></div><div><span>Balance</span><b>$1,220</b></div></div>
+  </div>
+  <img src="https://bonavisa.com/assets/overview.webp" alt="" width="1376" height="896" referrerpolicy="no-referrer" decoding="async" fetchpriority="high">
+</div>
+        </a>
+        <figcaption>Owner dashboard &nbsp; / &nbsp; Sample data</figcaption>
+      </figure>
+    </header>
+    <section class="study">
+      <div class="decision">
+        <p class="eyebrow">Product and engineering</p>
+        <h3>The $300 repair that stayed off the invoice.</h3>
+        <p>In an early walkthrough, I found that a technician could add a charge just by typing a reason. I split that action into a field request, an office review and a customer decision. Dispatch still owns the schedule.</p>
+        <p>I tested the change with a fictional deck job. The customer approved a railing repair, but the crew only sealed the deck. Recording zero repairs kept the extra $300 off the bill. When the customer questioned the work, the owner couldn’t override the hold.</p>
+        <details>
+          <summary>How I tested the handoffs</summary>
+          <p>I used a separate mobile browser to approve the quote and scripted the later decisions through the API. I tried converting the same quote twice and posting the same payment twice. Both retries were rejected.</p>
+          <p>I also took an open visit offline, attached a photo and reopened it after reconnecting. These checks used test records and simulated payments.</p>
+        </details>
+      </div>
+      <div class="specimen" id="invoice-example">
+        <div class="spec-top"><span>Sample job</span><span>Deck sealing</span></div>
+        <h4>What can the office bill?</h4>
+        <div class="choose" data-switch role="group" aria-label="Choose a job outcome" hidden>
+          <button type="button" aria-pressed="true" aria-controls="deck-only">Deck only</button>
+          <button type="button" aria-pressed="false" aria-controls="both-done">Both done</button>
+          <button type="button" aria-pressed="false" aria-controls="hold">Disputed</button>
+        </div>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <div id="deck-only">
+            <dl><div><dt>Approved scope</dt><dd>$2,450</dd></div><div><dt>Railing deferred</dt><dd>− $300</dd></div><div class="subtotal"><dt>Invoice</dt><dd>$2,150</dd></div><div><dt>Deposit and payment</dt><dd>− $930</dd></div><div class="total"><dt>Balance due</dt><dd>$1,220</dd></div></dl>
+            <p>Test result. The customer accepted the deck work. The $430 deposit and $500 payment both count.</p>
+          </div>
+          <div id="both-done" hidden>
+            <dl><div><dt>Approved scope</dt><dd>$2,450</dd></div><div><dt>Work deferred</dt><dd>$0</dd></div><div class="subtotal"><dt>Invoice</dt><dd>$2,450</dd></div><div><dt>Deposit and payment</dt><dd>− $930</dd></div><div class="total"><dt>Balance due</dt><dd>$1,520</dd></div></dl>
+            <p>What if the crew finished both? With the customer’s signoff and the same payments, the balance rises by $300.</p>
+          </div>
+          <div id="hold" hidden>
+            <dl><div><dt>Approved scope</dt><dd>$2,450</dd></div><div><dt>Railing deferred</dt><dd>− $300</dd></div><div class="subtotal"><dt>Work recorded</dt><dd>$2,150</dd></div><div><dt>Deposit on file</dt><dd>$430</dd></div><div class="total"><dt>Billing</dt><dd>On hold</dd></div></dl>
+            <p>Test result. The customer questioned the closeout. The office had to resolve it before issuing an invoice.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="market" id="bonavisa-market">
+      <div><p class="eyebrow">Go to market</p><h3>What would make an owner switch?</h3></div>
+      <div><h4>Available today</h4><p>I built the demo around sample businesses in 35 trades. An owner can try a familiar job, then request a walkthrough with a job of their own. I’ll set a price once I understand what it costs an owner to switch.</p></div>
+      <div><h4>My next test</h4><p>I’d start with two firms in one trade and replay their last ten visits against their current process. I’d measure time to invoice, corrections and setup effort. If neither owner will bring records to a trial, I’ll revisit the problem before expanding.</p></div>
+    </section>
+  </article>
+
+  <article id="agendascout" class="frame venture scout" aria-labelledby="a-title">
+    <header class="showcase">
+      <div class="cut">
+        <p class="eyebrow">Local development &nbsp; / &nbsp; Subscription</p>
+        <h2 id="a-title">AgendaScout</h2>
+        <p>When a buyer points to an empty lot, what can an agent tell them? AgendaScout turns planning records into a local newsletter they can share.</p>
+        <div class="out"><a class="visit" href="https://agendascout.app/agents/samples/mckinney-tx">Read a sample <span aria-hidden="true">↗</span></a><a href="https://agendascout.app/">Visit AgendaScout <span aria-hidden="true">↗</span></a></div>
+      </div>
+      <a class="town" href="https://agendascout.app/built" aria-label="Explore development records on AgendaScout"><img src="img/agendascout-town.webp" width="880" height="704" loading="lazy" alt=""></a>
+    </header>
+    <section class="study">
+      <div class="decision">
+        <p class="eyebrow">Product and engineering</p>
+        <h3>What can an agent safely say?</h3>
+        <p>A permit request is easy to mistake for an approval. I built AgendaScout to collect meeting agendas, organize items by place and link each story back to its source. A reader can check the exact case before repeating it to a client.</p>
+        <p>I made the ZIP check the first action on the site. An agent can see the price and read a local issue before committing. I moved the full records explorer to its own page for people who want to dig deeper.</p>
+        <details>
+          <summary>How I built the records pipeline</summary>
+          <p>I used Next.js and PostgreSQL to keep each meeting, agenda item and analysis connected. I split cities that publish large PDF packets into a separate scheduled job so one slow source wouldn’t use up the time available for the others.</p>
+          <p>My editorial check is to reopen the source, compare it with earlier mentions and look for a later decision. A repeated listing alone doesn’t make a new story.</p>
+        </details>
+      </div>
+      <div class="specimen" id="record-example">
+        <div class="spec-top"><span>McKinney, TX</span><span>Nov 2026 sample</span></div>
+        <h4>One record, two readers.</h4>
+        <div class="choose" data-switch role="group" aria-label="Read the city record or change the intended reader" hidden>
+          <button type="button" aria-pressed="true" aria-controls="source-item">Record</button>
+          <button type="button" aria-pressed="false" aria-controls="agent-note">Agent</button>
+          <button type="button" aria-pressed="false" aria-controls="contractor-note">Contractor</button>
+        </div>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <div id="source-item"><span>Planning &amp; Zoning · Oct 27, 2026</span><h5>Three restaurants proposed on West University Drive</h5><p>The applicant requested a specific use permit for three restaurants just west of Aviation Way. The request alone gives no opening date.</p></div>
+          <div id="agent-note" hidden><span>Illustrative client note</span><h5>What’s planned near Aviation Way?</h5><p>Three restaurants have been proposed on West University Drive. I’d check the latest city decision before counting on any of them opening near the property.</p></div>
+          <div id="contractor-note" hidden><span>Proposed sitework pilot</span><h5>Is it early enough to bid?</h5><p>Check for a civil plan, identify the general contractor and ask whether grading has been awarded. Hold this lead until someone confirms there’s work to pursue.</p></div>
+        </div>
+        <a class="source" href="https://mckinney.legistar.com/LegislationDetail.aspx?ID=8296339&amp;GUID=5697CED9-2C2D-4AAF-AECC-CAAA0E519F4E&amp;G=94356F23-B1FA-4626-9819-E01C53EABF7D">City case 26-0008SUP2 <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+    <section class="market" id="agendascout-market">
+      <div><p class="eyebrow">Go to market</p><h3>Would they pay for the next issue?</h3></div>
+      <div><h4>Published offer</h4><p>I packaged two branded issues a month for one agent per ZIP at $39 a month or $390 a year. I paused the first email campaign after it drew no positive replies. I want to see how agents use a story before I resume outreach.</p></div>
+      <div><h4>My next test</h4><p>I’d ask five Denton agents to bring a recent buyer question and use one verified story to answer it. I’d look for two concrete uses and one commitment to pay. If agents use it but won’t pay, I’d test whether the broker owns the budget.</p></div>
+    </section>
+  </article>
+
+  <section class="method" id="method">
+    <div class="frame run">
+      <div>
+        <p class="eyebrow">How I work</p>
+        <h2>What forward deployed means to me.</h2>
+        <p>At Crowdbotics, I worked directly with a health software company’s CEO, CTO and product chief on how paramedics capture patient information. I stay involved from the conversation about how people work to the engineering decisions that shape what they can do.</p>
+        <a href="hire.html#chapter-8">See the client work <span aria-hidden="true">›</span></a>
+      </div>
+      <div class="practice">
+        <section><h3>Start with the last real example.</h3><p>When I’m testing a market, I ask for the last disputed bill or the last email a buyer sent. I want to see who handled it, how long it took and who could approve a change.</p></section>
+        <section><h3>Turn the decision into a test.</h3><p>I keep the source, assumption, product requirement and test together in Linear. I use AI agents to research alternatives, implement changes and test failure cases. I review the result and decide what goes live.</p></section>
+        <section><h3>Decide when to expand.</h3><p>For AgendaScout, I’d track ZIP checks, sample views, checkout, payment and renewal separately. Before expanding, I’d want three of five eligible buyers to renew and enough margin to cover research, editing, delivery and support.</p></section>
+        <a href="operating.html">How I run product teams <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+  </section>
+  <footer class="frame ending"><a href="index.html#work">Selected work ›</a><a href="strategy.html">Investment decisions ›</a><a href="index.html#contact">Get in touch ›</a><a href="#content">Back to top ↑</a></footer>
+</main>
+<script>
+(()=>{
+const nav=document.querySelector('.jn'), menu=nav.querySelector('.jnb'),links=nav.querySelector('.jnl');
+ const close=()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')};
+ menu.addEventListener('click',()=>{if(nav.classList.contains('open'))close();else{nav.classList.add('open');menu.setAttribute('aria-expanded','true');links.querySelector('a').focus()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){close();menu.focus()}});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target)||e.target.closest('.jnl a'))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ 
+document.querySelectorAll('.dash>img').forEach(image=>{
+  const fallback=()=>{
+    image.parentElement.classList.add('is-bill');
+    const figure=image.closest('figure');
+    if(figure){
+      figure.querySelector('figcaption').textContent='Sample job · Open the owner dashboard';
+    }
+  };
+  image.addEventListener('error',fallback,{once:true});
+  if(image.complete&&!image.naturalWidth) fallback();
+});
+document.querySelectorAll('[data-switch]').forEach(group=>{
+  const controls=[...group.querySelectorAll('button')];
+  const panels=controls.map(button=>document.getElementById(button.getAttribute('aria-controls')));
+  group.hidden=false;
+  controls.forEach((button,i)=>{
+    button.addEventListener('click',()=>{
+      controls.forEach((other,j)=>{
+        other.setAttribute('aria-pressed',String(i===j));
+        panels[j].hidden=i!==j;
+      });
+    });
+    button.addEventListener('keydown',e=>{
+      const n=controls.length;
+      const index={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[e.key];
+      if(index===undefined)return;
+      e.preventDefault();
+      controls[index].focus();
+      controls[index].click();
+    });
+  });
+});
+})();
+</script>
+</body></html>
