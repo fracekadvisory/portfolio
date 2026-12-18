@@ -67,6 +67,106 @@ jobs:
            await b.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
+          const root='http://127.0.0.1:8129/',out=process.env.RUNNER_TEMP+'/review';
+          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort();
+          (async()=>{
+           const browser=await chromium.launch({channel:'chrome'}),page=await browser.newPage({reducedMotion:'reduce'});
+           const errors=[],issues={},checked=[];
+           page.setDefaultTimeout(4400);
+           page.on('pageerror',e=>errors.push([page.url(),e.message]));
+           const load=file=>page.goto(root+file+'.html',{waitUntil:'load'});
+           const loc=s=>page.locator(s),click=async s=>loc(s).first().click();
+           const record=async(label,fn)=>{try{await fn();checked.push(label)}catch(e){errors.push([label,e.message.slice(0,220)])}};
+           const report=()=>fs.writeFileSync(out+'/functional.json',JSON.stringify({errors,issues,checked}));
+           for(const w of [390,1280,320,768,981,1440]){
+            await page.setViewportSize({width:w,height:850});
+            for(let f of files){
+             await load(f.slice(0,-5));
+             const notes=await page.evaluate(async()=>{
+              await document.fonts.ready;
+              const notes=[];
+              if(!getComputedStyle(document.documentElement).getPropertyValue('--section'))notes.push('stylesheet missing');
+              if(document.documentElement.scrollWidth>innerWidth+1)notes.push('overflow '+document.documentElement.scrollWidth);
+              const visible=e=>e.getBoundingClientRect().height&&e.getBoundingClientRect().width;
+              for(const e of document.querySelectorAll('main .ini,main .solo-aside,main .jf .row,main .jf h3,main .jf .product-tease,main .intro,main .lpx,main .week,main .guard,main .hero h1,main .q-qa,main .q-steps,main .answer,main .fv-entry,main .proc,main .nx,main .mw,main .dec, main .fd,main .as-stats,main .as-agents, main .as-big,main .tiles,main .fv-scores,main .hero .tile, main .fv h1, main .evidence[open],main .related,main .ih, main .res')){
+               if(!visible(e))continue;
+               if(e.scrollWidth>e.clientWidth+3)notes.push((e.className||e.localName)+' wider '+(e.scrollWidth-e.clientWidth));
+              }
+              return notes;
+             });
+             if(notes.length)issues[f+'-'+w]=notes;
+            }
+            report();
+            if(![390,1280].includes(w))continue;
+            await record('homepage '+w,async()=>{
+             await load('index');
+             assert(await loc('.history+#projects').isVisible());
+             assert.equal(await loc('.history .job').count(),6);
+             assert.equal(await loc('.product-tease').count(),2);
+             if(w===390){
+              await click('.jnb');assert(await loc('.jnl').isVisible());
+              await page.keyboard.press('Escape');assert(!await loc('.jnl').isVisible());
+             }
+             await click('.actions a[href="#work"]');
+             assert(page.url().endsWith('#work'));
+             for (const i of [1,2,0]){await loc('.switch button').nth(i).click();assert(await loc('.exhibit dl').nth(i).isVisible())}
+             await click('.jdecision summary');assert(await loc('.jdecision .jtext').first().isVisible());
+             for(const name of ['bonavisa','agendascout']){
+               await click('.product-tease[href="'+name+'.html"]');assert(page.url().endsWith('/'+name+'.html'));
+               await load('index');
+             }
+            });
+            await record('case studies '+w,async()=>{
+             for(const file of files.filter(f=>f.endsWith('_work.html'))){
+              await load(file.slice(0,-5));
+              const count=await loc('.ini').count();
+              assert.equal(await loc('.ini .outcome:visible').count(),count);
+              assert.equal(await loc('.ini .evidence').count(),count);
+              await click('.evidence summary');
+              assert(await loc('.evidence .st2').first().isVisible());
+              await loc('.evidence').evaluateAll(list=>list.forEach(e=>e.open=true));
+              assert.equal(await loc('.evidence .steps2:visible').count(),count);
+              assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+             }
+            });
+            await record('interviews and methods '+w,async()=>{
+             await load('questions');assert.equal(await loc('.answer').count(),23);
+             await loc('.answer summary').nth(1).click();
+             assert(await loc('.answer .a').nth(1).isVisible());
+             await loc('.answer').evaluateAll(list=>list.forEach(e=>e.open=true));
+             assert.equal(await loc('.answer .a:visible').count(),23);
+             await load('hire');await click('.jchapters summary');await click('a[href="#chapter-8"]');
+             assert(page.url().endsWith('#chapter-8'));assert.equal(await loc('.solo-aside a:visible').count(),3);
+             await click('.tdet summary');assert(await loc('.tdet table').first().isVisible());
+            });
+            await record('screens and skills '+w,async()=>{
+             await load('details');await click('.pls-operational .rd-open');assert(await loc('dialog.rd-view').isVisible());
+             await page.keyboard.press('Escape');assert(!await loc('dialog.rd-view').isVisible());
+             await load('skills');let btn=loc('.as-card').nth(1),slug=await btn.getAttribute('data-go');await btn.click();assert(await loc('.as-pn.on[data-slug="'+slug+'"]').isVisible());
+            });
+            await record('projects '+w,async()=>{
+             await load('projects');
+             for(const id of ['bonavisa','agendascout','method']){await click('.jump a[href="#'+id+'"]');assert(page.url().endsWith('#'+id))}
+             for(const slug of ['bonavisa','agendascout']){
+              await load(slug);await click('.solid');assert(page.url().endsWith('#walkthrough'));
+              for(const i of [1,2,3,4,0]){
+               await click('[data-next]');assert(await loc('#stage-'+(i+1)).isVisible());
+              }
+              await loc('.steps button').first().focus();await page.keyboard.press('End');assert(await loc('#stage-5').isVisible());
+              if(slug==='bonavisa'){
+               await click('[data-enlarge]');await click('[data-zoom]');await page.keyboard.press('Escape');assert(!await loc('dialog').isVisible());
+              }
+             }
+            });
+            report();
+           }
+           await browser.close();report();
+           console.log('Functional errors:',errors,'Layout notes:',issues);
+           assert.equal(errors.length,0);assert.equal(Object.keys(issues).length,0);
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
       - name: Save review screenshots
         if: always()
         uses: actions/upload-artifact@v4
