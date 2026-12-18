@@ -86,6 +86,7 @@ jobs:
              await load(f.slice(0,-5));
              const notes=await page.evaluate(async()=>{
               await document.fonts.ready;
+              const visible=e=>!!(e.getBoundingClientRect().height&&e.getBoundingClientRect().width);
               const notes=[];
               if(!getComputedStyle(document.documentElement).getPropertyValue('--section'))notes.push('stylesheet missing');
               for(const el of document.querySelectorAll('.ini .dm h3')){
@@ -99,7 +100,6 @@ jobs:
                 notes.push('overflow '+document.documentElement.scrollWidth);
                 notes.push(...[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+2&&!e.closest('.tw,.vis')).slice(0,5).map(e=>e.tagName+'.'+e.className));
               }
-              const visible=e=>!!(e.getBoundingClientRect().height&&e.getBoundingClientRect().width);
               for(const e of document.querySelectorAll('main .ini,main .solo-aside,main .jf .row,main .jf h3,main .jf .product-tease,main .intro,main .lpx,main .week,main .guard,main .hero h1,main .q-qa,main .q-steps,main .answer,main .fv-entry,main .proc,main .nx,main .mw,main .dec, main .fd,main .as-stats,main .as-agents, main .as-big,main .tiles,main .fv-scores,main .hero .tile, main .fv h1, main .evidence[open],main .related,main .ih, main .res')){
                if(!visible(e))continue;
                if(e.scrollWidth>e.clientWidth+3)notes.push((e.className||e.localName)+' wider '+(e.scrollWidth-e.clientWidth));
