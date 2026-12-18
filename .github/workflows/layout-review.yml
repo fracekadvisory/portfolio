@@ -1,0 +1,76 @@
+name: Review section spacing and portfolio navigation
+on:
+  push:
+    branches: [layout-review-d1214d7]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare local site for cross device checks
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+      - name: Review the portfolio on desktop and mobile
+        run: |
+          python3 -m http.server 8129 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
+          const root='http://127.0.0.1:8129/',out=process.env.RUNNER_TEMP+'/review';
+          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort();
+          (async()=>{
+           const b=await chromium.launch({channel:'chrome'})
+           const results={},failures=[];
+           for(const w of [1280,390]){
+             const page=await b.newPage({viewport:{width:w,height:900},deviceScaleFactor:w===390?.42:.27,reducedMotion:'reduce'});
+             page.setDefaultTimeout(7000);
+             let current='';
+             page.on('pageerror',e=>failures.push([current,w,e.message]))
+             for(const file of files){
+               current=file;
+               const n=file.slice(0,-5);
+               await page.goto(root+file,{waitUntil:'load',timeout:25000});
+               await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{})}))});
+               const result=await page.evaluate(()=>{
+                  const round=Math.round, rect=e=>e.getBoundingClientRect(),visible=e=>rect(e).height>0&&rect(e).width>0;
+                  const label=e=>e.localName+(e.classList.length?'.'+Array.from(e.classList).slice(0,2).join('.'):'');
+                  const height=document.documentElement.scrollHeight,width=document.documentElement.scrollWidth;
+                  const gaps={},boxes={},navs=[];
+                  const body=document.body;
+                  for(const x of document.querySelectorAll('main *,body>nav')){
+                    if(!visible(x)||x.namespaceURI!=='http://www.w3.org/1999/xhtml')continue;
+                    const c=getComputedStyle(x), key=label(x);
+                    let dim=['marginTop','marginBottom','paddingTop','paddingBottom','rowGap'].map(l=>parseInt(c[l])||0);
+                    if(Math.max(...dim)>=38)gaps[key]=dim;
+                    if(rect(x).height>50&&parseFloat(c.borderTopLeftRadius)>=8&&rect(x).width>120)boxes[key]=(boxes[key]||0)+1;
+                    if(x.localName==='nav'||key.includes('ctab')||key.includes('pager')||key.includes('trails'))navs.push([key,round(rect(x).height),x.innerText.replace(/\s+/g,' ').slice(0,95)])
+                  }
+                  const major=[...document.querySelectorAll('main h1,main h2,main>details>summary,main .jf>*,main .fv>header')].filter(visible).map(x=>[label(x),round(rect(x).top),round(rect(x).height),x.innerText.slice(0,28)]);
+                  const broken=Array.from(document.images).filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src')).slice(0,8);
+                  return {height,width,gaps,boxes,navs,major,broken};
+               });
+               results[n+'-'+w]=result;
+               if(['index','hire','strategy','story','skills','leadership','operating','questions','ic','pls','details','apple','projects','bonavisa','agendascout','pricing','pls_work','cb_lead','numbers','architecture','crowdbotics'].includes(n)){
+                 await page.screenshot({type:'jpeg',quality:84,path:out+'/'+n+'-'+w+'.jpg',clip:{x:0,y:0,width:w,height:Math.min(result.height,w===390?5350:9000)},fullPage:true,animations:'disabled'});
+               }
+             }
+             await page.close();
+           }
+           fs.writeFileSync(out+'/measures.json',JSON.stringify({results,failures}))
+           console.log('Measured',Object.keys(results).length,'pages and sizes. Issues',JSON.stringify(failures).slice(0,1000));
+           await b.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-review
+          retention-days: 2
+          path: ${{ runner.temp }}/review/
