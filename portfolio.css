@@ -175,16 +175,16 @@
 #content .ini .res b {background:none;color:var(--body-ink);font-size:clamp(26px,2.55vw,34px)}
 #content .ini .res span {color:var(--secondary);margin-top:4px}
 #content .ini .res b+span+b {margin-top:10px}
-.outcome {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:5%;padding-block:var(--row)}
-#content .outcome .dm,#content .ini .blk {background:none!important;padding:0;border-radius:0;margin:0}
-#content .outcome .dm h3 {color:var(--body-ink);font-size:20px;line-height:1.25;margin:6px 0}
+.evidence-end {display:grid;grid-template-columns:1fr 1fr;gap:16px 5%;border-top:var(--divider);margin-top:6px;padding-top:18px}
+#content .ini .dm,#content .ini .blk {background:none!important;padding:0;border-radius:0;margin:0}
+#content .ini .dm {margin-top:16px}\n#content .ini .dm h3 {color:var(--body-ink);font-size:20px;line-height:1.25;margin:6px 0}
 #content .ini .k {color:#0061b8;font-size:14px;font-weight:600;margin-bottom:6px}
-#content .outcome p {color:#424245;line-height:1.5;font-size:16px}
+#content .ini .dm p {color:#424245;line-height:1.5;font-size:16px}
 #content .ini .ig {gap:18px 5%;margin-top:16px}
 #content .ini .steps2 {gap:0;margin-top:18px}
 #content .steps2 .st2 {border-radius:0;padding:12px 0;box-shadow:none;border-top:1px solid #e7e7eb;grid-template-columns:24px 1fr;gap:10px}
 #content .steps2 .st2 i {background:none;color:var(--link);font-size:16px;width:auto;height:1.4em}
-#content .ini .blk.sh {border-left:2px solid #0071e3;margin:10px 0 0;padding-left:16px}
+#content .ini .res {padding-top:18px}
 #content .evidence summary,.answer summary {
   list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;justify-content:space-between;
   line-height:1.4;min-height:46px;padding-block:10px;color:var(--link);font-weight:500
@@ -192,7 +192,7 @@
 .evidence>summary::-webkit-details-marker,.answer>summary::-webkit-details-marker {display:none}
 .evidence>summary::after,.answer>summary::after {content:"+";color:var(--link);font:400 22px/1 Inter,sans-serif}
 .evidence[open]>summary::after,.answer[open]>summary::after {content:"−"}
-#content .evidence {background:#f5f5f7;border-radius:8px;padding:0 16px}
+#content .evidence {margin-top:8px}\n#content .evidence:not([open])>summary {justify-content:flex-start;gap:10px}\n#content .evidence[open] {background:#f5f5f7;border-radius:8px;padding-inline:16px}
 #content .evidence[open] {padding-bottom:20px}
 #content .evidence[open] summary {border-bottom:var(--divider)}
 .sr-topic {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
@@ -201,15 +201,15 @@
 #content .scope .sc dt {color:var(--secondary)}
 #content .scope .sc ul {line-height:1.52}
 @media(max-width:820px) {
-  #content .ini .ih,.outcome {grid-template-columns:1fr;gap:16px}
-  #content .ini .res {display:grid;grid-template-columns:minmax(65px,auto) 1fr;gap:8px 14px;align-items:center}
+  #content .ini .ih,.evidence-end {grid-template-columns:1fr;gap:16px}
+  #content .ini .res {display:grid;padding:0;grid-template-columns:minmax(65px,auto) 1fr!important;gap:8px 14px!important;align-items:center}
   #content .ini .res b {font-size:22px;max-width:38vw;overflow-wrap:anywhere}
   #content .ini .res b+span+b,#content .ini .res span {margin:0}
   #content .scope {gap:16px}
   #content .scope .sc:not(.dk) {padding:0}
   #content .scope .sc dl {grid-template-columns:minmax(75px,27%) 1fr;gap:8px 12px}
   #content .ini .ig {grid-template-columns:1fr}
-  #content .evidence {padding-inline:12px}
+  #content .evidence[open] {padding-inline:12px}
 }
 
 /* Process, hiring and product leadership. */
@@ -286,6 +286,8 @@
 #content .q-steps .q-sp:not(.res) {background:none;padding:10px 0;border-radius:0}
 #content .q-steps .q-sp:not(:last-child)::after {top:16px;right:-15px}
 #content .q-steps .res {padding:14px;border-radius:10px}
+#content .cx-m5 .q-sp:not(:last-child)::after {display:none}
+#content .cx-m5 .q-sp:not(.res) {border-top:var(--divider)}
 #content .q-sec :is(.q-qc,.q-card,.q-p,.ic-d,.ic-b) {
   background:none;box-shadow:none;border:0;border-top:var(--divider);
   border-radius:0;padding:16px 0 0;transform:none
@@ -370,4 +372,30 @@
 @media print {
   .answer::details-content,.evidence::details-content {display:block;content-visibility:visible}
   .answer>summary::after,.evidence>summary::after {display:none}
+}
+
+/* Standalone skill examples. Keep long tables scrollable and scenario notes light. */
+.example .top {padding-block:var(--inset)}
+.example .top .tag {flex-wrap:wrap;gap:3px 10px}
+.example .top .tag a {color:#87c1ff;text-decoration:none;display:inline-flex;align-items:center;min-height:32px;font-size:15px}
+.example .top .tag a:hover {text-decoration:underline}
+.example .top h1 {margin-top:8px}
+.example .kpi {margin-top:22px;gap:16px 26px}
+.example .glance {margin:var(--inset) 0 0}
+.example .vis {padding:var(--row);border-radius:14px;max-width:100%;overflow-x:auto}
+.example .doc-body {margin:var(--row) 0 var(--section);overflow-wrap:anywhere}
+.example .doc-body h2 {margin-top:26px;padding-top:16px}
+.example .doc-body h3 {margin-top:20px}
+.example .doc-body hr {margin:20px 0}
+.example .scenario {border-left:2px solid #c1c6cd;background:none;padding:0 0 0 16px;border-radius:0}
+.example .foot {padding:18px 24px 24px;gap:10px}
+.example .foot a {overflow-wrap:anywhere}
+@media(max-width:760px) {
+  .example .top .tag a {min-height:42px}
+  .example .kpi>div {display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);align-items:center;gap:12px}
+  .example .kpi b {font-size:clamp(22px,5vw,30px);overflow-wrap:anywhere}
+  .example .kpi span {margin:0;font-size:14px}
+  .example .vis {padding:14px}
+  .example .doc-body h2 {font-size:24px}
+  .example .foot {padding-inline:18px}
 }

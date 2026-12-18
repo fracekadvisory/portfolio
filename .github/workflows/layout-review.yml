@@ -23,7 +23,7 @@ jobs:
           node <<'JS'
           const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict')
           const root='http://127.0.0.1:8129/',out=process.env.RUNNER_TEMP+'/review';
-          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort();
+          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort().concat(['examples/discovery-research.html','examples/ai-ux-risk-map.html','examples/live-clinic-risk-map.html']);
           (async()=>{
            const b=await chromium.launch({channel:'chrome'})
            const results={},failures=[];
@@ -34,7 +34,7 @@ jobs:
              page.on('pageerror',e=>failures.push([current,w,e.message]))
              for(const file of files){
                current=file;
-               const n=file.slice(0,-5);
+               const n=file.slice(0,-5).replace('examples/','sample_');
                await page.goto(root+file,{waitUntil:'load',timeout:25000});
                await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode().catch(()=>{})}))});
                const result=await page.evaluate(()=>{
@@ -55,8 +55,8 @@ jobs:
                   const broken=Array.from(document.images).filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src')).slice(0,8);
                   return {height,width,gaps,boxes,navs,major,broken};
                });
-               results[n+'-'+w]=result;
-               if(['index','hire','strategy','story','skills','leadership','operating','questions','ic','pls','details','apple','projects','bonavisa','agendascout','pricing','pls_work','cb_lead','numbers','architecture','crowdbotics'].includes(n)){
+               if(!n.startsWith("sample_"))results[n+'-'+w]=result;
+               if(n.startsWith('sample_')||['cb_codeops','index','hire','strategy','story','skills','leadership','operating','questions','ic','pls','details','apple','projects','bonavisa','agendascout','pricing','pls_work','cb_lead','numbers','architecture','crowdbotics'].includes(n)){
                  await page.screenshot({type:'jpeg',quality:84,path:out+'/'+n+'-'+w+'.jpg',clip:{x:0,y:0,width:w,height:Math.min(result.height,w===390?5350:9000)},fullPage:true,animations:'disabled'});
                }
              }
@@ -70,7 +70,7 @@ jobs:
           node <<'JS'
           const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
           const root='http://127.0.0.1:8129/',out=process.env.RUNNER_TEMP+'/review';
-          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort();
+          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort().concat(fs.readdirSync('examples').filter(f=>f.endsWith('.html')).map(f=>'examples/'+f));
           (async()=>{
            const browser=await chromium.launch({channel:'chrome'}),page=await browser.newPage({reducedMotion:'reduce'});
            const errors=[],issues={},checked=[];
@@ -122,7 +122,7 @@ jobs:
              for(const file of files.filter(f=>f.endsWith('_work.html'))){
               await load(file.slice(0,-5));
               const count=await loc('.ini').count();
-              assert.equal(await loc('.ini .outcome:visible').count(),count);
+              assert.equal(await loc('.ini .dm:visible').count(),count);
               assert.equal(await loc('.ini .evidence').count(),count);
               await click('.evidence summary');
               assert(await loc('.evidence .st2').first().isVisible());
@@ -144,7 +144,22 @@ jobs:
             await record('screens and skills '+w,async()=>{
              await load('details');await click('.pls-operational .rd-open');assert(await loc('dialog.rd-view').isVisible());
              await page.keyboard.press('Escape');assert(!await loc('dialog.rd-view').isVisible());
-             await load('skills');let btn=loc('.as-card').nth(1),slug=await btn.getAttribute('data-go');await btn.click();assert(await loc('.as-pn.on[data-slug="'+slug+'"]').isVisible());
+             await load('skills');let btn=loc('.as-card').nth(1),slug=await btn.getAttribute('data-go');if (w<761) await loc('.skill-picker select').first().selectOption(slug);
+             else await btn.click();
+             assert(await loc('.as-pn.on[data-slug="'+slug+'"]').isVisible());
+             assert(page.url().endsWith('#p-'+slug));
+             for(const area of ['#disc','#ai']){
+              for(const entry of await loc(area+' .as-card').all()){
+               const value=await entry.getAttribute('data-go');
+               if(w<761)await loc(area+' select').selectOption(value);
+               else await entry.click();
+               assert(await loc(area+' .as-pn.on[data-slug="'+value+'"]').isVisible());
+               assert.equal(await entry.getAttribute('aria-current'),'true');
+              }
+             }
+             await load('examples/discovery-research');
+             await click('.top .tag a');
+             await loc('#p-discovery-research.on').waitFor({state:'visible'});
             });
             await record('projects '+w,async()=>{
              await load('projects');
