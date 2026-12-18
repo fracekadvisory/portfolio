@@ -1,0 +1,80 @@
+name: Check homepage positioning and case study link
+on:
+  push:
+    branches: [homepage-review-852b9ef]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare local site for cross device checks
+        run: |
+          mkdir -p "$RUNNER_TEMP/review"
+          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
+      - name: Check the opening and its case study across 19 widths
+        run: |
+          python3 -m http.server 8129 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
+          const root='http://127.0.0.1:8129/',out=process.env.RUNNER_TEMP+'/review';
+          const metrics=[],errors=[];
+          (async()=>{
+           const b=await chromium.launch({channel:'chrome'});
+           const page=await b.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+           page.setDefaultTimeout(5200);
+           page.on('pageerror',e=>errors.push(e.message));
+           const at=s=>page.locator(s);
+           const widths=[1280,390,320,360,375,430,520,600,740,741,768,820,940,980,981,1024,1366,1440,1920];
+           for (const w of widths) {
+            await page.setViewportSize({width:w,height:900});
+            await page.goto(root,{waitUntil:'load',timeout:22000});
+            const row=await page.evaluate(async()=>{
+              await document.fonts.ready;
+              const intro=document.querySelector('.intro'),img=intro.querySelector('img'),link=intro.querySelector('a'),h=intro.querySelector('h1'),by=intro.querySelector('.by'),p=intro.querySelector('.dek'),work=document.querySelector('#work'),box=e=>e.getBoundingClientRect();
+              const lines=e=>Math.round(box(e).height/parseFloat(getComputedStyle(e).lineHeight));
+              return {w:innerWidth,overflow:document.documentElement.scrollWidth-innerWidth,links:intro.querySelectorAll('a,button').length,proof:intro.querySelectorAll('strong').length,
+                h:Math.round(box(intro).height),workY:Math.round(box(work.querySelector('h2')).top),heading:lines(h),para:lines(p),
+                ctaHeight:Math.round(box(link).height),ctaBottom:Math.round(box(link).bottom),ctaWidth:Math.round(box(link).width),
+                clipping:[h,p,by,link].some(e=>e.scrollWidth>e.clientWidth+1),photo:img.naturalWidth,
+                collides:[h,p,by,link].some(e=>box(img).left<box(e).right&&box(img).right>box(e).left&&box(img).bottom>box(e).top&&box(img).top<box(e).bottom),
+                loaded:!!getComputedStyle(document.documentElement).getPropertyValue('--section'),hasStats:!!document.querySelector('.jf .facts')};
+            });
+            metrics.push(row);
+            if (row.overflow>1||row.links!==1||!row.loaded||row.proof!==1||row.hasStats||row.clipping||row.collides||row.ctaHeight<44||row.photo===0)errors.push(row);
+            if([320,390,520,740,741,820,981,1280,1440].includes(w))await page.screenshot({path:out+'/opening-'+w+'.jpg',type:'jpeg',quality:89,clip:{x:0,y:0,width:w,height:Math.min(895,row.workY+140)}});
+            if(w===1280){
+              const captureH=672;
+              await page.screenshot({path:out+'/thumb_index.jpg',type:'jpeg',quality:92,clip:{x:0,y:0,width:1280,height:captureH}});
+            }
+            assert(await at('.history+#projects').isVisible());
+            assert.equal(await at('.jf h1').count(),1);
+            assert.equal(await at('.intro .go').getAttribute('href'),'commercialization.html');
+            if (w<=980){await at('.jnb').click();assert(await at('.jnl').isVisible());await page.keyboard.press('Escape');assert(!await at('.jnl').isVisible())}
+            if([320,390,768,1280,1440].includes(w)){
+              await at('.switch button').nth(1).click();assert(await at('.exhibit dl').nth(1).isVisible());
+              await at('.intro .go').focus();
+              await page.keyboard.press('Enter');await page.waitForURL('**/commercialization.html');
+              assert(await at('main h1').isVisible());assert((await at('main').innerText()).includes('$35M'));
+              assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+            }
+           }
+           const plain=await b.newPage({javaScriptEnabled:false,viewport:{width:375,height:812}});
+           await plain.goto(root);await plain.locator('header.intro .go').click();await plain.waitForURL('**/commercialization.html');
+           await b.close();fs.writeFileSync(out+'/checks.json',JSON.stringify({metrics,errors}));
+           console.log('Widths tested',metrics.length,'errors',errors);
+           assert.equal(errors.length,0)
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - name: Save review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-review
+          retention-days: 2
+          path: ${{ runner.temp }}/review/
