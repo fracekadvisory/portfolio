@@ -46,10 +46,10 @@ jobs:
                 loaded:!!getComputedStyle(document.documentElement).getPropertyValue('--section'),hasStats:!!document.querySelector('.jf .facts')};
             });
             metrics.push(row);
-            if (row.overflow>1||row.links!==1||!row.loaded||row.proof!==1||row.hasStats||row.clipping||row.collides||row.ctaHeight<44||row.photo===0)errors.push(row);
+            if (row.overflow>1||row.links!==1||!row.loaded||row.proof!==1||row.hasStats||row.clipping||row.collides||row.ctaHeight<44||row.ctaHeight>52||row.photo===0)errors.push(row);
             if([320,390,520,740,741,820,981,1280,1440].includes(w))await page.screenshot({path:out+'/opening-'+w+'.jpg',type:'jpeg',quality:89,clip:{x:0,y:0,width:w,height:Math.min(895,row.workY+140)}});
             if(w===1280){
-              const captureH=672;
+              const captureH=600;
               await page.screenshot({path:out+'/thumb_index.jpg',type:'jpeg',quality:92,clip:{x:0,y:0,width:1280,height:captureH}});
             }
             assert(await at('.history+#projects').isVisible());
