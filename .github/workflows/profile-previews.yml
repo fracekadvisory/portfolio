@@ -1,4 +1,4 @@
-name: Render portfolio previews and check name alignment
+name: Verify revised portfolio pages and social previews
 on:
   push:
     branches: [profile-preview-1686edd]
@@ -17,7 +17,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/review"
           npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
           echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
-      - name: Render previews and check the portfolio on each screen size
+      - name: Check navigation and responsive layouts after resize observers settle
         run: |
           python3 -m http.server 8129 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
           node <<'JS'
@@ -29,20 +29,17 @@ jobs:
            const browser=await chromium.launch({channel:'chrome'});
            const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
            page.on('pageerror',e=>issues.push([page.url(),e.message]));
-           fs.mkdirSync(out+'/img',{recursive:true});
+           
            for (const file of files) {
             const slug=file.slice(0,-5),main=!file.includes('/');
             await page.setViewportSize({width:1280,height:900});
             await page.goto(root+file,{waitUntil:'load',timeout:30000});
             await page.evaluate(async()=>{await document.fonts.ready; await Promise.all([...document.images].filter(i=>i.getBoundingClientRect().top<780&&i.getBoundingClientRect().bottom>0&&i.src).map(i=>i.decode().catch(()=>{})))});
-            if (main && slug!=='projects' && slug!=='404') {
-             const height=slug==='index'?600:([ 'agendascout','bonavisa'].includes(slug)?662:750);
-             await page.screenshot({path:out+'/img/thumb_'+slug+'.jpg',type:'jpeg',quality:89,clip:{x:0,y:0,width:1280,height},animations:'disabled'});
-            }
             for (const width of (main?[1280,981,768,390,320]:[1280,390])) {
              if(width!==1280)await page.setViewportSize({width,height:900});
              const r=await page.evaluate(async()=>{
               await document.fonts.ready;
+              await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))));
               const a=document.querySelector('.jn .jnm'),name=a?.textContent.trim(),b=a?.getBoundingClientRect();
               const el=document.querySelector(innerWidth>980?'.jn .jnl':'.jn .jnb');
               const other=el?.getBoundingClientRect();
@@ -55,9 +52,16 @@ jobs:
              }
             }
            }
+           for(const s of ['cb_product','product','details','pricing']) {
+            await page.setViewportSize({width:981,height:900}); await page.goto(root+s+'.html',{waitUntil:'load'});
+            const m=await page.evaluate(async()=>{await document.fonts.ready;await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res)));return document.documentElement.scrollWidth-innerWidth});
+            if(m>1)issues.push([s,'fresh',m]);
+           }
            await browser.close();
-           const imgs=fs.readdirSync(out+'/img');
-           const summary={pages:files.length,checks:results.length,images:imgs.length,issues,fonts:results.filter(r=>!r.fonts).length};
+           const imgs=fs.readdirSync('img').filter(f=>f.startsWith('thumb_') && f!=='thumb_projects.jpg');
+           const email=results.filter(r=>r.width===1280).reduce((total,r)=>total+r.email,0);
+           assert.equal(email,13);assert(results.every(r=>!r.old));
+           const summary={email,pages:files.length,checks:results.length,images:imgs.length,issues,fonts:results.filter(r=>!r.fonts).length};
            console.log(JSON.stringify(summary).slice(0,3600));
            fs.writeFileSync(out+'/checks.json',JSON.stringify({summary,results}));
            assert.equal(imgs.length,36);assert.equal(files.length,60);assert.equal(issues.length,0);
@@ -67,6 +71,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: portfolio-previews
+          name: name-review
           retention-days: 2
           path: ${{ runner.temp }}/review/
