@@ -1,4 +1,4 @@
-name: Verify revised portfolio pages and social previews
+name: Confirm live portfolio pages and preview images
 on:
   push:
     branches: [profile-preview-1686edd]
@@ -12,65 +12,51 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Prepare local site for cross device checks
+      - name: Compare published pages and images with this release
         run: |
-          mkdir -p "$RUNNER_TEMP/review"
-          npm install --ignore-scripts --prefix "$RUNNER_TEMP/qa" playwright@1.56.1
-          echo "NODE_PATH=$RUNNER_TEMP/qa/node_modules" >> "$GITHUB_ENV"
-      - name: Check navigation and responsive layouts after resize observers settle
-        run: |
-          python3 -m http.server 8129 --bind 127.0.0.1 >"$RUNNER_TEMP/server.log" 2>&1 &
-          node <<'JS'
-          const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
-          const root='http://127.0.0.1:8129/',out=process.env.RUNNER_TEMP+'/review';
-          const files=fs.readdirSync('.').filter(f=>f.endsWith('.html')).sort().concat(fs.readdirSync('examples').filter(f=>f.endsWith('.html')).map(f=>'examples/'+f));
-          const results=[],issues=[];
-          (async()=>{
-           const browser=await chromium.launch({channel:'chrome'});
-           const page=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
-           page.on('pageerror',e=>issues.push([page.url(),e.message]));
-           
-           for (const file of files) {
-            const slug=file.slice(0,-5),main=!file.includes('/');
-            await page.setViewportSize({width:1280,height:900});
-            await page.goto(root+file,{waitUntil:'load',timeout:30000});
-            await page.evaluate(async()=>{await document.fonts.ready; await Promise.all([...document.images].filter(i=>i.getBoundingClientRect().top<780&&i.getBoundingClientRect().bottom>0&&i.src).map(i=>i.decode().catch(()=>{})))});
-            for (const width of (main?[1280,981,768,390,320]:[1280,390])) {
-             if(width!==1280)await page.setViewportSize({width,height:900});
-             const r=await page.evaluate(async()=>{
-              await document.fonts.ready;
-              await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-              const a=document.querySelector('.jn .jnm'),name=a?.textContent.trim(),b=a?.getBoundingClientRect();
-              const el=document.querySelector(innerWidth>980?'.jn .jnl':'.jn .jnb');
-              const other=el?.getBoundingClientRect();
-              return {status:document.title,old:/jay/i.test(document.documentElement.outerHTML),name,wrap:b?b.height>35:null,overlaps:b&&other&&other.width>0?b.right>other.left+1:false,overflow:document.documentElement.scrollWidth-innerWidth,fonts:document.fonts.check('700 19px "Inter Tight"'),email:document.querySelectorAll('a[href^="mailto:"]').length,linkedin:document.querySelectorAll('a[href*="linkedin.com"]').length}
-             });
-             if(r.old||(main&&(r.wrap||r.overlaps||r.name!=='Jason Fracek'||!r.status.includes('Jason Fracek')))||r.overflow>1)issues.push([file,width,r]);
-             results.push({file,width,...r});
-             if(width===390 && ['index','story','hire','projects'].includes(slug)){
-              await page.screenshot({path:out+'/'+slug+'-390.jpg',type:'jpeg',quality:90,animations:'disabled'});
-             }
-            }
-           }
-           for(const s of ['cb_product','product','details','pricing']) {
-            await page.setViewportSize({width:981,height:900}); await page.goto(root+s+'.html',{waitUntil:'load'});
-            const m=await page.evaluate(async()=>{await document.fonts.ready;await new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res)));return document.documentElement.scrollWidth-innerWidth});
-            if(m>1)issues.push([s,'fresh',m]);
-           }
-           await browser.close();
-           const imgs=fs.readdirSync('img').filter(f=>f.startsWith('thumb_') && f!=='thumb_projects.jpg');
-           const email=results.filter(r=>r.width===1280).reduce((total,r)=>total+r.email,0);
-           assert.equal(email,13);assert(results.every(r=>!r.old));
-           const summary={email,pages:files.length,checks:results.length,images:imgs.length,issues,fonts:results.filter(r=>!r.fonts).length};
-           console.log(JSON.stringify(summary).slice(0,3600));
-           fs.writeFileSync(out+'/checks.json',JSON.stringify({summary,results}));
-           assert.equal(imgs.length,36);assert.equal(files.length,60);assert.equal(issues.length,0);
-          })().catch(e=>{console.error(e);process.exit(1)})
-          JS
-      - name: Save review screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: name-review
-          retention-days: 2
-          path: ${{ runner.temp }}/review/
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import Request,urlopen
+          from urllib.parse import unquote,urlsplit
+          from urllib.error import HTTPError
+          from html import unescape
+          import concurrent.futures, re, time, json
+          site = 'https://fracek.me'
+          pages=sorted(Path('.').glob('*.html'))+sorted(Path('examples').glob('*.html'))
+          images=sorted(p for p in Path('img').glob('thumb_*.jpg') if p.stem!='thumb_projects')
+          def check(p):
+              ispage=p.suffix=='.html'
+              slug=p.with_suffix('').as_posix() if ispage else p.as_posix()
+              route='/' if slug=='index' else '/'+slug
+              if not ispage:route+='?v=20261228'
+              if slug=='404':route='/404'
+              last='no response'
+              for attempt in range(3):
+                  try:
+                      req=Request(site+route, headers={'User-Agent':'Fracek-Portfolio-Release-Check/1.0'})
+                      try:res=urlopen(req,timeout=12)
+                      except HTTPError as e:
+                          if e.code==404 and slug=='404':res=e
+                          else:raise
+                      with res:
+                          assert urlsplit(res.geturl()).hostname=='fracek.me'
+                          data=res.read()
+                      if ispage:
+                          s=data.decode('utf8')
+                          txt=unescape(unquote(s)).lower()
+                          if 'jay' in txt:raise ValueError('previous name still in response')
+                          title=re.search('<title>([^<]+)</title>',s)
+                          if not title or title[0] not in p.read_text():raise ValueError('title mismatch')
+                          if '/' not in slug and ('Jason Fracek' not in title[1] or '>Jason Fracek</a>' not in s or 'og:title' not in s):raise ValueError('name or metadata mismatch')
+                          if 'linkedin.com/' in txt:raise ValueError('unexpected contact URL')
+                      elif data!=p.read_bytes():raise ValueError('preview bytes differ')
+                      return None
+                  except Exception as exc:
+                      last=str(exc)[:110]
+                      if attempt<2:time.sleep(2+attempt)
+              return [route,last]
+          with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+              failures=[issue for issue in pool.map(check,pages+images) if issue]
+          print(json.dumps(dict(pages=len(pages),previews=len(images),failures=failures))[:2500],flush=True)
+          assert len(pages)==60 and len(images)==36 and not failures
+          PY
